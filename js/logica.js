@@ -10,9 +10,14 @@
 // Si todo está bien devuelve {} (objeto vacío).
 function validar(valores) {
   const errores = {};
-  // TODO: titulo
-  // TODO: categoria
-  // TODO: numero (pista: Number("abc") da NaN; Number.isNaN(...) lo detecta)
+  
+  function validar(valores) {
+ const errores = {}; if (valores.titulo.trim() === "") errores.titulo = "El nombre es obligatorio.";
+ else if (valores.titulo.trim().length < 3) errores.titulo = "Escribe al menos 3 letras."; 
+ if (valores.categoria.trim() === "") errores.categoria = "Elige una categoria"; if 
+  (isNaN(Number(valores.numero)) || Number(valores.numero) <= 0) errores.numero = "El valor debe ser mayor que 0.";  
+ return errores;
+}
   return errores;
 }
 
