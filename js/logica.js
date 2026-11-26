@@ -17,7 +17,7 @@
   (isNaN(Number(valores.numero)) || Number(valores.numero) <= 0) errores.numero = "El valor debe ser mayor que 0.";  
  return errores;
 }
-  return errores;
+ 
 
 
 // TODO 2: convierte lo escrito en un objeto con la misma forma que los de DATOS
