@@ -23,9 +23,15 @@
 // TODO 2: convierte lo escrito en un objeto con la misma forma que los de DATOS
 // { id, titulo, categoria, subtitulo, etiqueta, numero }
 function armarItem(valores, nuevoId) {
-  // TODO: devuelve el objeto (return { ... })
+  return { id : nuevoId,  
+           titulo : valores.titulo.trim(),  
+           categoria : valores.categoria.trim(),  
+           subtitulo : valores.subtitulo, 
+           etiqueta: "Nuevo",
+           numero: Number(valores.numero)
+          };
+  
 }
-
 // TODO 3: devuelve el id más grande de la lista + 1 (1 si la lista está vacía)
 function siguienteId(lista) {
   // TODO (pista: Math.max(...lista.map(d => d.id)))
