@@ -8,8 +8,7 @@
 //   numero   -> debe ser un número mayor que 0
 // Ejemplo de resultado: { titulo: "El nombre es obligatorio." }
 // Si todo está bien devuelve {} (objeto vacío).
-function validar(valores) {
-  const errores = {};
+
   
   function validar(valores) {
  const errores = {}; if (valores.titulo.trim() === "") errores.titulo = "El nombre es obligatorio.";
@@ -19,7 +18,7 @@ function validar(valores) {
  return errores;
 }
   return errores;
-}
+
 
 // TODO 2: convierte lo escrito en un objeto con la misma forma que los de DATOS
 // { id, titulo, categoria, subtitulo, etiqueta, numero }
