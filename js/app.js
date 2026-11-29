@@ -13,11 +13,23 @@ const formulario = document.getElementById("formulario");
 const estado = document.getElementById("estado");
 document.getElementById("titulo").textContent = PROYECTO;
 
+function cargar(){
+const guardado= localStorage.getItem(CLAVE);
+  if(guardado === null){
+    return DATOS.slice(); }
+  return JSON.parse(guardado);
+
+  
+}
+
+function guardar(){
+  localStorage.setItem(CLAVE, JSON.stringify(registros))
+}
 // ---------- Parte 3 (hazla al final): guardar en el navegador ----------
 // TODO 9: cargar() -> si localStorage.getItem(CLAVE) es null devuelve DATOS.slice();
 //         si no, devuelve JSON.parse(texto)
 // TODO 10: guardar() -> localStorage.setItem(CLAVE, JSON.stringify(registros))
-let registros = DATOS.slice();   // cuando termines TODO 9, cambia esto por: cargar()
+let registros = cargar();   // cuando termines TODO 9, cambia esto por: cargar()
 
 // ---------- Parte 1: pintar (ya hecho, léelo) ----------
 function crearTarjeta(item) {
