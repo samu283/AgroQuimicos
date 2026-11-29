@@ -41,11 +41,16 @@ function siguienteId(lista) {
 // TODO 4: filtra por texto (en titulo, sin importar mayúsculas) y por categoría,
 // y ordena por numero si orden es "menor" o "mayor". No modifiques la lista original.
 function filtrar(lista, texto, categoria, orden) {
-  // Por ahora devuelve la lista completa para que la página abra sin errores.
-  // TODO: reemplaza esta línea por el filtro y el orden.
-  return lista;
+  
+  let resultado =  lista.filter(d => d.titulo.toLowerCase().includes(texto.trim().toLowerCase()) )
+  if (categoria !== ""  && categoria !== "todos"){ 
+    resultado = resultado.filter(r => r.categoria === categoria); }
+    if (orden === "menor"){resultado.sort ((a,b) => a.numero - b.numero );} 
+    else if (orden === "mayor") {resultado.sort ((a,b) => b.numero - a.numero );}
+    return resultado;
 }
 
+ 
 if (typeof module !== "undefined") {
   module.exports = { validar, armarItem, siguienteId, filtrar };
 }
