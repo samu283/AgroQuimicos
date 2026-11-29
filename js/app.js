@@ -39,11 +39,7 @@ function crearTarjeta(item) {
   etiqueta.textContent = item.etiqueta;
 
   tarjeta.append(cat, h3, sub, etiqueta);
-  
-  return tarjeta;
-}
-
-const btnBorrar = document.createElement("button"); 
+  const btnBorrar = document.createElement("button"); 
        btnBorrar.textContent = "Quitar"; btnBorrar.type = "button";
 
 
@@ -53,6 +49,12 @@ btnBorrar.addEventListener("click", function () {
   actualizar();
 });
 tarjeta.append(btnBorrar);
+
+
+  return tarjeta;
+}
+
+
 
 function pintar(elementos) {
   lista.innerHTML = "";
@@ -123,3 +125,7 @@ formulario.addEventListener("submit", function (evento) {
 
 llenarCategorias();
 actualizar();
+
+
+
+
