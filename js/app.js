@@ -91,6 +91,12 @@ function leerFormulario() {
 //   escribe el mensaje en el <p id="error-..."> (o "" si no hay error)
 //   y pon/quita la clase "error" en <div id="campo-...">  (classList.toggle)
 
+function mostrarErrores(errores){
+["titulo", "categoria", "numero"].forEach(campo => { const msg = errores[campo] || ""; 
+   document.querySelector("#error-" + campo).textContent = msg; 
+   document.querySelector("#campo-" + campo).classList.toggle("error", Boolean(msg));
+})
+}
 formulario.addEventListener("submit", function (evento) {
   evento.preventDefault();
   const valores = leerFormulario();
