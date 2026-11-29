@@ -34,7 +34,8 @@ function armarItem(valores, nuevoId) {
 }
 // TODO 3: devuelve el id más grande de la lista + 1 (1 si la lista está vacía)
 function siguienteId(lista) {
-  // TODO (pista: Math.max(...lista.map(d => d.id)))
+ if (lista.length === 0) return 1;
+  return Math.max(...lista.map(d => d.id)) + 1 
 }
 
 // TODO 4: filtra por texto (en titulo, sin importar mayúsculas) y por categoría,
