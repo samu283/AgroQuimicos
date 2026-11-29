@@ -100,10 +100,15 @@ function mostrarErrores(errores){
 formulario.addEventListener("submit", function (evento) {
   evento.preventDefault();
   const valores = leerFormulario();
-  // TODO 6: const errores = validar(valores); mostrarErrores(errores);
-  //         si hay errores (Object.keys(errores).length > 0) -> return
-  // TODO 7: si todo está bien: registros.push(armarItem(valores, siguienteId(registros)));
-  //         guardar(); actualizar(); formulario.reset(); estado.textContent = "Guardado ✔";
+   const errores = validar(valores);
+  mostrarErrores(errores);
+  if (Object.keys(errores).length > 0) return;
+
+  registros.push(armarItem(valores, siguienteId(registros)));
+  guardar();
+  actualizar();
+  formulario.reset();
+  estado.textContent = "Guardado ✔";
 });
 
 llenarCategorias();
