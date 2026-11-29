@@ -39,10 +39,20 @@ function crearTarjeta(item) {
   etiqueta.textContent = item.etiqueta;
 
   tarjeta.append(cat, h3, sub, etiqueta);
-  // TODO 8: crea un botón "Eliminar" y al hacer click quita el item de registros
-  //         (pista: registros.filter), guarda() y vuelve a pintar con actualizar()
+  
   return tarjeta;
 }
+
+const btnBorrar = document.createElement("button"); 
+       btnBorrar.textContent = "Quitar"; btnBorrar.type = "button";
+
+
+btnBorrar.addEventListener("click", function () {
+  registros = registros.filter(r => r.id !== item.id);
+   guardar();
+  actualizar();
+});
+tarjeta.append(btnBorrar);
 
 function pintar(elementos) {
   lista.innerHTML = "";
