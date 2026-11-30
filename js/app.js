@@ -13,11 +13,23 @@ const formulario = document.getElementById("formulario");
 const estado = document.getElementById("estado");
 document.getElementById("titulo").textContent = PROYECTO;
 
+function cargar(){
+const guardado= localStorage.getItem(CLAVE);
+  if(guardado === null){
+    return DATOS.slice(); }
+  return JSON.parse(guardado);
+
+  
+}
+
+function guardar(){
+  localStorage.setItem(CLAVE, JSON.stringify(registros))
+}
 // ---------- Parte 3 (hazla al final): guardar en el navegador ----------
 // TODO 9: cargar() -> si localStorage.getItem(CLAVE) es null devuelve DATOS.slice();
 //         si no, devuelve JSON.parse(texto)
 // TODO 10: guardar() -> localStorage.setItem(CLAVE, JSON.stringify(registros))
-let registros = DATOS.slice();   // cuando termines TODO 9, cambia esto por: cargar()
+let registros = cargar();   // cuando termines TODO 9, cambia esto por: cargar()
 
 // ---------- Parte 1: pintar (ya hecho, léelo) ----------
 function crearTarjeta(item) {
@@ -39,10 +51,22 @@ function crearTarjeta(item) {
   etiqueta.textContent = item.etiqueta;
 
   tarjeta.append(cat, h3, sub, etiqueta);
-  // TODO 8: crea un botón "Eliminar" y al hacer click quita el item de registros
-  //         (pista: registros.filter), guarda() y vuelve a pintar con actualizar()
+  const btnBorrar = document.createElement("button"); 
+       btnBorrar.textContent = "Quitar"; btnBorrar.type = "button";
+
+
+btnBorrar.addEventListener("click", function () {
+  registros = registros.filter(r => r.id !== item.id);
+   guardar();
+  actualizar();
+});
+tarjeta.append(btnBorrar);
+
+
   return tarjeta;
 }
+
+
 
 function pintar(elementos) {
   lista.innerHTML = "";
@@ -91,14 +115,29 @@ function leerFormulario() {
 //   escribe el mensaje en el <p id="error-..."> (o "" si no hay error)
 //   y pon/quita la clase "error" en <div id="campo-...">  (classList.toggle)
 
+function mostrarErrores(errores){
+["titulo", "categoria", "numero"].forEach(campo => { const msg = errores[campo] || ""; 
+   document.querySelector("#error-" + campo).textContent = msg; 
+   document.querySelector("#campo-" + campo).classList.toggle("error", Boolean(msg));
+})
+}
 formulario.addEventListener("submit", function (evento) {
   evento.preventDefault();
   const valores = leerFormulario();
-  // TODO 6: const errores = validar(valores); mostrarErrores(errores);
-  //         si hay errores (Object.keys(errores).length > 0) -> return
-  // TODO 7: si todo está bien: registros.push(armarItem(valores, siguienteId(registros)));
-  //         guardar(); actualizar(); formulario.reset(); estado.textContent = "Guardado ✔";
+   const errores = validar(valores);
+  mostrarErrores(errores);
+  if (Object.keys(errores).length > 0) return;
+
+  registros.push(armarItem(valores, siguienteId(registros)));
+  guardar();
+  actualizar();
+  formulario.reset();
+  estado.textContent = "Guardado ✔";
 });
 
 llenarCategorias();
 actualizar();
+
+
+
+
