@@ -49,8 +49,12 @@ function crearTarjeta(item) {
   const etiqueta = document.createElement("p");
   etiqueta.className = "etiqueta";
   etiqueta.textContent = item.etiqueta;
+  
+  const valor = document.createElement("p")
+  valor.textContent = "$" + item.numero;
 
-  tarjeta.append(cat, h3, sub, etiqueta);
+  tarjeta.append(cat, h3, sub, etiqueta ) 
+  if (item.subtitulo.trim() === "") { tarjeta.append(valor);}
   const btnBorrar = document.createElement("button"); 
        btnBorrar.textContent = "Quitar"; btnBorrar.type = "button";
 
