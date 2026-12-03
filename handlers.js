@@ -42,6 +42,22 @@ function crearHandlers(pool, config) {
     if (Object.keys(errores).length > 0) {
       return res.status(400).json({ errores });
     }
+    try {
+       const marcas = columnas.map(() => "?").join(",");
+       const sql = "INSERT INTO " + config.tabla + " (" + lista + ") VALUES (" + marcas + ")";
+       const [resultado] = await pool.execute(sql, columnas.map(c => valores[c]));
+
+       const [filas ] = await pool.execute (
+          "SELECT id, " + lista + " FROM " + config.tabla + " WHERE id = ?",
+        [resultado.insertId]
+
+       );
+       res.status(201).json(filas[0])
+    } catch (error) {
+      responderError(res, error);
+    }
+   
+
 
     // TODO 4: guarda en MySQL con un INSERT que use "?" para cada valor
     //   const marcas = columnas.map(() => "?").join(", ");

@@ -22,7 +22,8 @@ const h = crearHandlers(pool, config);
 const app = express();
 
 app.use(express.json());                                          // entiende JSON en el cuerpo
-app.use(express.static(path.join(__dirname, "public")));          // sirve la página
+app.use(express.static(__dirname));
+          // sirve la página
 
 app.get("/api/esquema", h.esquema);
 app.get("/api/registros", h.listar);
