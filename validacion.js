@@ -37,18 +37,40 @@ function validarCampos(campos, body, reglas) {
         valores[campo.nombre] = texto;
       }
     } else if (campo.tipo === "entero") {
+      const texto = String(crudo).trim();
+      if (!/^-?\d+$/.test(texto)){
+        errores[campo.nombre] = campo.etiqueta + " debe ser un número entero.";
+      } else {
+        const numero = Number(texto)
+       if ( campo.min !== undefined && numero < campo.min ) {
+        errores[campo.nombre] = campo.etiqueta + ": mínimo " + campo.min + ".";
+    } else if (campo.max !== undefined && numero > campo.max) {
+      errores[campo.nombre] = campo.etiqueta + ": máximo " + campo.max + ".";
+    } else {
+      valores[campo.nombre] = numero;
+    
+       }
+      }
+
       // TODO 1: validar un número entero
       //   - texto = String(crudo).trim()
       //   - debe cumplir /^-?\d+$/  (si no: "debe ser un número entero")
       //   - numero = Number(texto); revisa campo.min y campo.max
       //   - si todo está bien: valores[campo.nombre] = numero
       // Por ahora acepta cualquier cosa (¡inseguro!):
-      valores[campo.nombre] = crudo;
+      
     } else if (campo.tipo === "opcion") {
+
+      if (!campo.opciones.includes(crudo)) {
+  errores[campo.nombre] = campo.etiqueta + ": elige una opción válida.";
+} else {
+  valores[campo.nombre] = crudo;
+}
+
       // TODO 2: la opción debe estar en campo.opciones (pista: .includes)
       //   si no está: errores[campo.nombre] = campo.etiqueta + ": elige una opción válida."
       // Por ahora acepta cualquier cosa (¡inseguro!):
-      valores[campo.nombre] = crudo;
+      
     }
   });
 
