@@ -67,7 +67,7 @@ function crearHandlers(pool, config) {
     //   "SELECT id, " + lista + " FROM " + config.tabla + " WHERE id = ?" y responde
     //   res.status(201).json(filas[0]). Envuelve todo en try/catch con responderError(res, error).
     // Por ahora responde que falta este paso:
-    res.status(501).json({ errores: { general: "Falta completar el TODO 4 en handlers.js" } });
+    
   }
 
   async function eliminar(req, res) {
