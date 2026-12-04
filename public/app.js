@@ -1,11 +1,17 @@
-// ============================================================
-// app.js (página) · SOLUCIÓN. Habla con el servidor usando fetch.
-// ============================================================
+
 const formulario = document.getElementById("formulario");
 const estado = document.getElementById("estado");
 const contenedor = document.getElementById("contenedor");
 const contador = document.getElementById("contador");
 const errorGeneral = document.getElementById("error-general");
+
+
+
+// ============================================================
+// app.js (página) · SOLUCIÓN. Habla con el servidor usando fetch.
+// ============================================================
+
+
 
 let esquema = null;   // qué campos tiene la tabla (lo pide al servidor)
 
@@ -106,7 +112,25 @@ formulario.addEventListener("submit", async function (evento) {
   evento.preventDefault();
   const datos = Object.fromEntries(new FormData(formulario));
   estado.textContent = "";
+ try {
+  const respuesta = await fetch("/api/registros", {
+       method: "POST",
+       headers: { "Content-Type": "application/json" },
+       body: JSON.stringify(datos),
+   });
+   const cuerpo = await respuesta.json();
 
+   if (!respuesta.ok) {
+    mostrarErrores(cuerpo.errores  || {})
+    return ;
+   }
+   mostrarErrores({});
+   formulario.reset();
+   await cargarRegistros();
+   estado.textContent = "Guardado en MySQL ✔";
+ } catch (error) {
+   errorGeneral.textContent = "No se pudo conectar con el servidor.";
+ }
   // TODO 6: enviar los datos al servidor
   //   const respuesta = await fetch("/api/registros", {
   //     method: "POST",
@@ -145,3 +169,4 @@ async function iniciar() {
   }
 }
 iniciar();
+
