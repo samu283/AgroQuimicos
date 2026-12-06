@@ -7,6 +7,7 @@ const mysql = require("mysql2/promise");
 const path = require("path");
 const config = require("./tabla.js");
 const { crearHandlers } = require("./handlers.js");
+const session = require("express-session");
 
 // Las claves salen del archivo .env, NUNCA se escriben aquí.
 const pool = mysql.createPool({
@@ -22,6 +23,16 @@ const h = crearHandlers(pool, config);
 const app = express();
 
 app.use(express.json());                                          // entiende JSON en el cuerpo
+// 2. Middleware de sesión (antes de las rutas)
+app.use(session({
+  secret: process.env.SESSION_SECRET || "clave_secreta_temporal",
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    maxAge: 1000 * 60 * 60 * 24
+  }
+}));
 app.use(express.static(__dirname));
           // sirve la página
 
@@ -41,3 +52,5 @@ app.listen(PUERTO, async function () {
     console.error("Revisa que MySQL esté encendido y que el archivo .env tenga usuario, clave y base correctos.");
   }
 });
+
+module.exports = { pool };
