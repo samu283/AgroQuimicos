@@ -20,7 +20,7 @@
             <form class="search-form" role="search">
                 <div class="search">
                     <span class="search-icon material-symbols-outlined" aria-hidden="true">search</span>
-                    <input class="search-input" type="search" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off">
+                    <input id="buscador-productos" class="search-input" type="search" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off">
                 </div>
             </form>
 
@@ -169,8 +169,11 @@
     </footer>
 
     <script>
-        (async function cargarProductosDesdeBD() {
+        (async function inicializarMenu() {
             const lista = document.querySelector(".menu-productos");
+            const inputBusqueda = document.getElementById("buscador-productos");
+            const formBusqueda = document.querySelector(".search-form");
+
             if (!lista) return;
 
             function formatearPrecio(valor) {
@@ -179,56 +182,91 @@
                 return "$" + numero.toLocaleString("es-CO");
             }
 
+            function resolverImagenProducto(prod) {
+                if (prod.imagen) return prod.imagen;
+                const slug = (prod.nombre || "")
+                    .trim()
+                    .toLowerCase()
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .replace(/[^a-z0-9]+/g, "-")
+                    .replace(/^-|-$/g, "");
+                return slug ? `img/productos/${slug}.jpg` : "img/Logo.jpg";
+            }
+
+            // Cargar productos guardados en MySQL
             try {
                 const res = await fetch("/api/registros");
-                if (!res.ok) return;
-                const productos = await res.json();
+                if (res.ok) {
+                    const productos = await res.json();
 
-                const existentes = new Set(
-                    Array.from(lista.querySelectorAll("li h2")).map((h2) => h2.textContent.trim().toLowerCase())
-                );
+                    const existentes = new Set(
+                        Array.from(lista.querySelectorAll("li h2")).map((h2) =>
+                            h2.textContent.trim().toLowerCase()
+                        )
+                    );
 
-                productos.forEach((prod) => {
-                    const nombre = (prod.nombre || "").trim();
-                    if (!nombre || existentes.has(nombre.toLowerCase())) return;
+                    productos.forEach((prod) => {
+                        const nombre = (prod.nombre || "").trim();
+                        if (!nombre || existentes.has(nombre.toLowerCase())) return;
 
-                    const li = document.createElement("li");
+                        const li = document.createElement("li");
 
-                    const img = document.createElement("img");
-                    img.className = "producto-img";
-                    img.src = prod.imagen || "img/Logo.jpg";
-                    img.alt = nombre;
+                        const img = document.createElement("img");
+                        img.className = "producto-img";
+                        img.src = resolverImagenProducto(prod);
+                        img.alt = nombre;
+                        img.onerror = function () {
+                            this.onerror = null;
+                            this.src = "img/Logo.jpg";
+                        };
 
-                    const info = document.createElement("div");
-                    info.className = "producto-info";
+                        const info = document.createElement("div");
+                        info.className = "producto-info";
 
-                    const h2 = document.createElement("h2");
-                    h2.textContent = nombre;
+                        const h2 = document.createElement("h2");
+                        h2.textContent = nombre;
 
-                    const spanPrecio = document.createElement("span");
-                    spanPrecio.className = "precio";
-                    spanPrecio.textContent = "Precio: " + formatearPrecio(prod.precio);
+                        const spanPrecio = document.createElement("span");
+                        spanPrecio.className = "precio";
+                        spanPrecio.textContent = "Precio: " + formatearPrecio(prod.precio);
 
-                    const botones = document.createElement("div");
-                    botones.className = "botones";
+                        const botones = document.createElement("div");
+                        botones.className = "botones";
 
-                    const btnCarrito = document.createElement("button");
-                    btnCarrito.type = "button";
-                    btnCarrito.className = "boton principal chico";
-                    btnCarrito.textContent = "Agregar al carrito";
+                        const btnCarrito = document.createElement("button");
+                        btnCarrito.type = "button";
+                        btnCarrito.className = "boton principal chico";
+                        btnCarrito.textContent = "Agregar al carrito";
 
-                    const btnDetalle = document.createElement("button");
-                    btnDetalle.type = "button";
-                    btnDetalle.className = "boton secundario chico";
-                    btnDetalle.textContent = "Ver detalle";
+                        const btnDetalle = document.createElement("button");
+                        btnDetalle.type = "button";
+                        btnDetalle.className = "boton secundario chico";
+                        btnDetalle.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">visibility</span> Ver detalle';
 
-                    botones.append(btnCarrito, btnDetalle);
-                    info.append(h2, spanPrecio, botones);
-                    li.append(img, info);
-                    lista.appendChild(li);
-                });
+                        botones.append(btnCarrito, btnDetalle);
+                        info.append(h2, spanPrecio, botones);
+                        li.append(img, info);
+                        lista.appendChild(li);
+                    });
+                }
             } catch (error) {
                 console.error("No se pudieron cargar los productos:", error);
+            }
+
+            // Filtro rápido en el buscador
+            if (formBusqueda) {
+                formBusqueda.addEventListener("submit", (e) => e.preventDefault());
+            }
+
+            if (inputBusqueda) {
+                inputBusqueda.addEventListener("input", () => {
+                    const termino = inputBusqueda.value.trim().toLowerCase();
+                    lista.querySelectorAll("li").forEach((item) => {
+                        const titulo = item.querySelector("h2")?.textContent.toLowerCase() || "";
+                        item.style.display = titulo.includes(termino) ? "" : "none";
+                    });
+                });
             }
         })();
     </script>

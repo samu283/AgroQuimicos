@@ -16,7 +16,7 @@
         </div>
     </header>
 
-    <main id="vista-admin" hidden>
+    <main id="vista-admin">
         <p id="estado"></p>
         <form id="formulario">
             <div class="acciones">
@@ -31,6 +31,9 @@
 
     <script>
         (async function verificarAccesoAdmin() {
+            const vista = document.getElementById("vista-admin");
+            vista.style.display = "none";
+
             try {
                 const res = await fetch("/api/auth/perfil");
                 if (!res.ok) {
@@ -43,9 +46,16 @@
                     return;
                 }
 
-                document.getElementById("vista-admin").hidden = false;
+                vista.style.display = "block";
+
+                // Si tu app.js está en la raíz usa "app.js"; si está en public/, cambia a "public/app.js"
+                const rutaApp = "app.js";
                 const script = document.createElement("script");
-                script.src = "app.js";
+                script.src = rutaApp;
+                script.onerror = () => {
+                    document.getElementById("error-general").textContent =
+                        "No se encontró app.js. Revisa si está en la raíz o en public/app.js.";
+                };
                 document.body.appendChild(script);
             } catch (_) {
                 window.location.href = "login.html";
