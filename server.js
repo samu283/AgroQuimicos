@@ -9,6 +9,13 @@ const config = require("./tabla.js");
 const { crearHandlers } = require("./handlers.js");
 const session = require("express-session");
 
+// Arriba, junto a tus otros require:
+const { crearAuthRouter } = require("./routes/authRoutes.js");
+
+// ... después de app.use(session(...)) y app.use(express.static(__dirname)):
+const authRouter = crearAuthRouter(pool);
+app.use("/api/auth", authRouter);
+
 // Las claves salen del archivo .env, NUNCA se escriben aquí.
 const pool = mysql.createPool({
   host: process.env.DB_HOST || "localhost",
