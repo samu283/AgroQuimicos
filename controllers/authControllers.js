@@ -36,7 +36,60 @@ function crearAuthController(pool) {
     }
   }
 
-  return { registrar };
+  async function login(req, res) {
+    const { correo, password } = req.body;
+
+    // 1. Verificar que envíen correo y contraseña
+    if (!correo || !password) {
+      return res.status(400).json({
+        error: "Debes ingresar tu correo y contraseña"
+      });
+    }
+
+    try {
+      // 2. Buscar el usuario por correo en tu tabla usuarios
+      const [rows] = await pool.query(
+        "SELECT id, nombre, correo, contrasena_hash, rol FROM usuarios WHERE correo = ?",
+        [correo]
+      );
+
+      const usuario = rows[0];
+      if (!usuario) {
+        return res.status(401).json({
+          error: "Correo o contraseña incorrectos"
+        });
+      }
+
+      // 3. Comparar la contraseña escrita con el hash guardado en MySQL
+      const passwordValida = await bcrypt.compare(password, usuario.contrasena_hash);
+      if (!passwordValida) {
+        return res.status(401).json({
+          error: "Correo o contraseña incorrectos"
+        });
+      }
+
+      // 4. Guardar los datos del usuario en la sesión del servidor
+      req.session.usuario = {
+        id: usuario.id,
+        nombre: usuario.nombre,
+        rol: usuario.rol
+      };
+
+      // 5. Responder al frontend con los datos básicos (nunca enviamos contrasena_hash)
+      return res.json({
+        mensaje: "Inicio de sesión exitoso",
+        usuario: req.session.usuario
+      });
+    } catch (error) {
+      console.error("Error en login:", error);
+      return res.status(500).json({
+        error: "Error interno al iniciar sesión"
+      });
+    }
+  }
+
+  // Aquí devolvemos AMBAS funciones para que routes/authRoutes.js pueda usarlas
+  return { registrar, login };
 }
 
 module.exports = { crearAuthController };
