@@ -8,6 +8,8 @@ function crearAuthRouter(pool) {
   // Cuando llegue una petición POST a /registro, ejecuta registrar
   router.post("/registro", authController.registrar);
   router.post("/login", authController.login);
+  router.get("/perfil", authController.perfil);
+router.post("/logout", authController.logout);
 
   return router;
 }

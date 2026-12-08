@@ -36,6 +36,23 @@ function crearAuthController(pool) {
     }
   }
 
+  function perfil(req, res) {
+  if (!req.session.usuario) {
+    return res.status(401).json({ error: "No hay sesión activa" });
+  }
+  return res.json({ usuario: req.session.usuario });
+}
+
+function logout(req, res) {
+  req.session.destroy((error) => {
+    if (error) {
+      return res.status(500).json({ error: "No se pudo cerrar sesión" });
+    }
+    res.clearCookie("connect.sid");
+    return res.json({ mensaje: "Sesión cerrada" });
+  });
+}
+
   async function login(req, res) {
     const { correo, password } = req.body;
 
@@ -89,7 +106,7 @@ function crearAuthController(pool) {
   }
 
   // Aquí devolvemos AMBAS funciones para que routes/authRoutes.js pueda usarlas
-  return { registrar, login };
+  return { registrar, login, perfil, logout };
 }
 
 module.exports = { crearAuthController };
