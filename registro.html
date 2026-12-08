@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrarse - AgroQuímicos</title>
+</head>
+<body>
+  <header>
+    <h1>Crear cuenta</h1>
+    <p><a href="index.html">Volver al inicio</a> · <a href="login.html">Ya tengo cuenta (Iniciar sesión)</a></p>
+  </header>
+
+  <main>
+    <form id="form-registro">
+      <div>
+        <label for="nombre-registro">Nombre completo</label>
+        <input id="nombre-registro" type="text" placeholder="Tu nombre" required />
+      </div>
+
+      <div>
+        <label for="correo-registro">Correo electrónico</label>
+        <input id="correo-registro" type="email" placeholder="correo@ejemplo.com" required />
+      </div>
+
+      <div>
+        <label for="telefono-registro">Teléfono (opcional)</label>
+        <input id="telefono-registro" type="text" placeholder="3001234567" />
+      </div>
+
+      <div>
+        <label for="rol-registro">Tipo de cuenta</label>
+        <select id="rol-registro">
+          <option value="cliente">Cliente</option>
+          <option value="negocio">Negocio</option>
+          <option value="repartidor">Repartidor</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="clave-registro">Contraseña</label>
+        <input id="clave-registro" type="password" placeholder="Mínimo 6 caracteres" required />
+      </div>
+
+      <button type="submit">Registrarse</button>
+    </form>
+
+    <p id="mensaje-registro" role="status"></p>
+  </main>
+
+  <script src="registro.js"></script>
+</body>
+</html>
