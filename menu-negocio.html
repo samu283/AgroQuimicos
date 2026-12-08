@@ -20,7 +20,7 @@
             <form class="search-form" role="search">
                 <div class="search">
                     <span class="search-icon material-symbols-outlined" aria-hidden="true">search</span>
-                    <input class="search-input" type="search" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off">
+                    <input id="buscador-productos" class="search-input" type="search" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off">
                 </div>
             </form>
 
@@ -144,33 +144,131 @@
     </main>
 
     <footer class="site-footer">
+        <h3>Información de Contacto</h3>
+        <div class="redes-sociales">
+            <a href="https://wa.me/573001234567" target="_blank">
+                <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WhatsApp">
+                <span>WhatsApp</span>
+            </a>
 
-    <h3>Información de Contacto</h3>
-    <div class="redes-sociales">
+            <a href="https://www.facebook.com/" target="_blank">
+                <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook">
+                <span>Facebook</span>
+            </a>
 
-        <a href="https://wa.me/573001234567" target="_blank">
-            <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WhatsApp">
-            <span>WhatsApp</span>
-        </a>
+            <a href="https://www.instagram.com/" target="_blank">
+                <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" alt="Instagram">
+                <span>Instagram</span>
+            </a>
+        </div>
 
-        <a href="https://www.facebook.com/" target="_blank">
-            <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook">
-            <span>Facebook</span>
-        </a>
+        <hr>
 
-        <a href="https://www.instagram.com/" target="_blank">
-            <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" alt="Instagram">
-            <span>Instagram</span>
-        </a>
+        <p>© 2026 AgroQuímicos La Cordialidad / Todos los derechos reservados.</p>
+        <p>Somos una empresa dedicada a la venta de productos químicos y veterinarios para el cuidado.</p>
+    </footer>
 
-    </div>
+    <script>
+        (async function inicializarMenu() {
+            const lista = document.querySelector(".menu-productos");
+            const inputBusqueda = document.getElementById("buscador-productos");
+            const formBusqueda = document.querySelector(".search-form");
 
-    <hr>
+            if (!lista) return;
 
-    <p>© 2026 AgroQuímicos La Cordialidad / Todos los derechos reservados.</p>
+            function formatearPrecio(valor) {
+                const numero = Number(valor);
+                if (Number.isNaN(numero)) return valor;
+                return "$" + numero.toLocaleString("es-CO");
+            }
 
-    <p>Somos una empresa dedicada a la venta de productos químicos y veterinarios para el cuidado.</p>
+            function resolverImagenProducto(prod) {
+                if (prod.imagen) return prod.imagen;
+                const slug = (prod.nombre || "")
+                    .trim()
+                    .toLowerCase()
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .replace(/[^a-z0-9]+/g, "-")
+                    .replace(/^-|-$/g, "");
+                return slug ? `img/productos/${slug}.jpg` : "img/Logo.jpg";
+            }
 
-</footer>
+            // Cargar productos guardados en MySQL
+            try {
+                const res = await fetch("/api/registros");
+                if (res.ok) {
+                    const productos = await res.json();
+
+                    const existentes = new Set(
+                        Array.from(lista.querySelectorAll("li h2")).map((h2) =>
+                            h2.textContent.trim().toLowerCase()
+                        )
+                    );
+
+                    productos.forEach((prod) => {
+                        const nombre = (prod.nombre || "").trim();
+                        if (!nombre || existentes.has(nombre.toLowerCase())) return;
+
+                        const li = document.createElement("li");
+
+                        const img = document.createElement("img");
+                        img.className = "producto-img";
+                        img.src = resolverImagenProducto(prod);
+                        img.alt = nombre;
+                        img.onerror = function () {
+                            this.onerror = null;
+                            this.src = "img/Logo.jpg";
+                        };
+
+                        const info = document.createElement("div");
+                        info.className = "producto-info";
+
+                        const h2 = document.createElement("h2");
+                        h2.textContent = nombre;
+
+                        const spanPrecio = document.createElement("span");
+                        spanPrecio.className = "precio";
+                        spanPrecio.textContent = "Precio: " + formatearPrecio(prod.precio);
+
+                        const botones = document.createElement("div");
+                        botones.className = "botones";
+
+                        const btnCarrito = document.createElement("button");
+                        btnCarrito.type = "button";
+                        btnCarrito.className = "boton principal chico";
+                        btnCarrito.textContent = "Agregar al carrito";
+
+                        const btnDetalle = document.createElement("button");
+                        btnDetalle.type = "button";
+                        btnDetalle.className = "boton secundario chico";
+                        btnDetalle.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">visibility</span> Ver detalle';
+
+                        botones.append(btnCarrito, btnDetalle);
+                        info.append(h2, spanPrecio, botones);
+                        li.append(img, info);
+                        lista.appendChild(li);
+                    });
+                }
+            } catch (error) {
+                console.error("No se pudieron cargar los productos:", error);
+            }
+
+            // Filtro rápido en el buscador
+            if (formBusqueda) {
+                formBusqueda.addEventListener("submit", (e) => e.preventDefault());
+            }
+
+            if (inputBusqueda) {
+                inputBusqueda.addEventListener("input", () => {
+                    const termino = inputBusqueda.value.trim().toLowerCase();
+                    lista.querySelectorAll("li").forEach((item) => {
+                        const titulo = item.querySelector("h2")?.textContent.toLowerCase() || "";
+                        item.style.display = titulo.includes(termino) ? "" : "none";
+                    });
+                });
+            }
+        })();
+    </script>
 </body>
 </html>

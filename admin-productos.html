@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrar Productos · AgroQuímicos</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1 id="titulo">Administración de Productos</h1>
+        <p>Gestión de productos por negocio (solo administradores)</p>
+        <div class="botones centrado">
+            <a href="index.html" class="boton secundario chico">Volver al inicio</a>
+            <a href="menu-negocio.html" class="boton principal chico">Ver menú</a>
+        </div>
+    </header>
+
+    <main id="vista-admin">
+        <p id="estado"></p>
+        <form id="formulario">
+            <div class="acciones">
+                <button type="submit" class="boton principal">Guardar</button>
+            </div>
+            <p id="error-general" class="mensaje-error"></p>
+        </form>
+
+        <p id="contador"></p>
+        <div id="contenedor"></div>
+    </main>
+
+    <script>
+        (async function verificarAccesoAdmin() {
+            const vista = document.getElementById("vista-admin");
+            vista.style.display = "none";
+
+            try {
+                const res = await fetch("/api/auth/perfil");
+                if (!res.ok) {
+                    window.location.href = "login.html";
+                    return;
+                }
+                const data = await res.json();
+                if (!data.usuario || data.usuario.rol !== "admin") {
+                    window.location.href = "index.html";
+                    return;
+                }
+
+                vista.style.display = "block";
+
+                // Si tu app.js está en la raíz usa "app.js"; si está en public/, cambia a "public/app.js"
+                const rutaApp = "public/app.js";
+                const script = document.createElement("script");
+                script.src = rutaApp;
+                script.onerror = () => {
+                    document.getElementById("error-general").textContent =
+                        "No se encontró app.js. Revisa si está en la raíz o en public/app.js.";
+                };
+                document.body.appendChild(script);
+            } catch (_) {
+                window.location.href = "login.html";
+            }
+        })();
+    </script>
+</body>
+</html>
