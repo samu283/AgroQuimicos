@@ -19,6 +19,7 @@ const pool = mysql.createPool({
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
   database: process.env.DB_NAME || config.base,
+  allowPublicKeyRetrieval: true,
   waitForConnections: true,
   connectionLimit: 5,
 });
