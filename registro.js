@@ -32,10 +32,7 @@ formRegistro.addEventListener("submit", async (evento) => {
       return;
     }
 
-    mensajeRegistro.textContent = "Cuenta creada con éxito. Redirigiendo a iniciar sesión...";
-    setTimeout(() => {
-      window.location.href = "login.html";
-    }, 900);
+    window.location.href = "login.html";
   } catch (error) {
     console.error("Error de red en registro:", error);
     mensajeRegistro.textContent = "Error de conexión con el servidor";

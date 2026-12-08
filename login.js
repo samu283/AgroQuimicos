@@ -13,7 +13,7 @@ function actualizarVistaPorRol(usuario) {
     return;
   }
   formAcceso.style.display = "none";
-btnSalir.style.display = "block";
+  btnSalir.style.display = "block";
   saludo.textContent = `Hola, ${usuario.nombre} (${usuario.rol})`;
   panelAdmin.style.display = usuario.rol === "admin" ? "block" : "none";
 }
@@ -29,7 +29,7 @@ async function cargarEstadoInicial() {
   actualizarVistaPorRol(datos.usuario);
 }
 
-// Enviar login
+// Enviar login y redirigir a index.html
 formAcceso.addEventListener("submit", async (evento) => {
   evento.preventDefault();
   const correo = document.querySelector("#correo-login").value;
@@ -47,7 +47,7 @@ formAcceso.addEventListener("submit", async (evento) => {
     return;
   }
 
-  actualizarVistaPorRol(datos.usuario);
+  window.location.href = "index.html";
 });
 
 // Cerrar sesión
