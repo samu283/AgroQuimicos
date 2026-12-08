@@ -43,6 +43,17 @@ app.use(
 // 3. Archivos estáticos
 app.use(express.static(__dirname));
 
+// Middleware para permitir crear/eliminar productos solo a administradores
+function soloAdmin(req, res, next) {
+  if (!req.session || !req.session.usuario) {
+    return res.status(401).json({ errores: { general: "Debes iniciar sesión." } });
+  }
+  if (req.session.usuario.rol !== "admin") {
+    return res.status(403).json({ errores: { general: "Solo un administrador puede realizar esta acción." } });
+  }
+  next();
+}
+
 // 4. Rutas de la API
 const h = crearHandlers(pool, config);
 const authRouter = crearAuthRouter(pool);
@@ -51,8 +62,8 @@ app.use("/api/auth", authRouter);
 
 app.get("/api/esquema", h.esquema);
 app.get("/api/registros", h.listar);
-app.post("/api/registros", h.crear);
-app.delete("/api/registros/:id", h.eliminar);
+app.post("/api/registros", soloAdmin, h.crear);
+app.delete("/api/registros/:id", soloAdmin, h.eliminar);
 
 // 5. Arranque del servidor y verificación de MySQL
 const PUERTO = process.env.PORT || 3000;
