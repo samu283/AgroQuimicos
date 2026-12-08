@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div id="barra-usuario">
+  <span id="saludo-login">Invitado</span>
+  <button id="btn-salir-login" type="button">Cerrar sesión</button>
+</div>
+
+<form id="form-acceso-login">
+  <input id="correo-login" type="email" placeholder="Correo" required />
+  <input id="clave-login" type="password" placeholder="Contraseña" required />
+  <button type="submit">Entrar</button>
+</form>
+
+<!-- Sección exclusiva para rol admin -->
+<section id="panel-inventario-login" data-rol="admin">
+  <h2>Inventario de agroquimicos</h2>
+  <p>Aquí se agregan o editan productos.</p>
+</section>
+    <script src="login.js"></script>
+</body>
+</html>
