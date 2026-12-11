@@ -136,6 +136,7 @@
                 </div>
             </li>
         </ul>
+        <p id="sin-resultados-busqueda" role="status" hidden>No encontramos productos que coincidan con tu búsqueda.</p>
 
         <div class="botones derecha aparte">
             <a href="#" class="boton secundario redondo" aria-label="Volver arriba"><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></a>
@@ -173,8 +174,34 @@
             const lista = document.querySelector(".menu-productos");
             const inputBusqueda = document.getElementById("buscador-productos");
             const formBusqueda = document.querySelector(".search-form");
+            const mensajeSinResultados = document.getElementById("sin-resultados-busqueda");
 
             if (!lista) return;
+
+            function normalizarTexto(texto) {
+                return texto
+                    .toLowerCase()
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "");
+            }
+
+            function filtrarProductos() {
+                const termino = normalizarTexto(inputBusqueda.value.trim());
+                let productosVisibles = 0;
+
+                lista.querySelectorAll("li").forEach((item) => {
+                    const titulo = item.querySelector("h2")?.textContent || "";
+                    const coincide = normalizarTexto(titulo).includes(termino);
+                    item.style.display = coincide ? "" : "none";
+                    if (coincide) productosVisibles += 1;
+                });
+
+                mensajeSinResultados.hidden = productosVisibles > 0;
+            }
+
+            if (inputBusqueda) {
+                inputBusqueda.value = new URLSearchParams(window.location.search).get("q") || "";
+            }
 
             function formatearPrecio(valor) {
                 const numero = Number(valor);
@@ -260,14 +287,10 @@
             }
 
             if (inputBusqueda) {
-                inputBusqueda.addEventListener("input", () => {
-                    const termino = inputBusqueda.value.trim().toLowerCase();
-                    lista.querySelectorAll("li").forEach((item) => {
-                        const titulo = item.querySelector("h2")?.textContent.toLowerCase() || "";
-                        item.style.display = titulo.includes(termino) ? "" : "none";
-                    });
-                });
+                inputBusqueda.addEventListener("input", filtrarProductos);
             }
+
+            filtrarProductos();
         })();
     </script>
 </body>
