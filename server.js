@@ -5,6 +5,8 @@
 const express = require("express");
 const mysql = require("mysql2/promise");
 const path = require("path");
+const fs = require("fs");
+const multer = require("multer");
 const session = require("express-session");
 
 const config = require("./tabla.js");
@@ -40,7 +42,32 @@ app.use(
   })
 );
 
-// 3. Archivos estáticos
+// 3. Archivos estáticos y carpeta de imágenes de productos
+const carpetaUploads = path.join(__dirname, "img", "productos");
+fs.mkdirSync(carpetaUploads, { recursive: true });
+
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, carpetaUploads);
+  },
+  filename: function (req, file, cb) {
+    const ext = path.extname(file.originalname).toLowerCase();
+    const nombreSeguro = Date.now() + "-" + Math.round(Math.random() * 1e9) + ext;
+    cb(null, nombreSeguro);
+  },
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // máximo 5 MB
+  fileFilter: function (req, file, cb) {
+    if (!file.mimetype.startsWith("image/")) {
+      return cb(new Error("Solo se permiten archivos de imagen."));
+    }
+    cb(null, true);
+  },
+});
+
 app.use(express.static(__dirname));
 
 // Middleware para permitir crear/eliminar productos solo a administradores
@@ -62,8 +89,19 @@ app.use("/api/auth", authRouter);
 
 app.get("/api/esquema", h.esquema);
 app.get("/api/registros", h.listar);
-app.post("/api/registros", soloAdmin, h.crear);
+app.post("/api/registros", soloAdmin, upload.single("imagen"), h.crear);
 app.delete("/api/registros/:id", soloAdmin, h.eliminar);
+
+// Manejo de errores de Multer (ej. archivo muy pesado o no es imagen)
+app.use(function (err, req, res, next) {
+  if (err && err.name === "MulterError") {
+    return res.status(400).json({ errores: { imagen: "Error al subir la imagen: " + err.message } });
+  }
+  if (err) {
+    return res.status(400).json({ errores: { imagen: err.message } });
+  }
+  next();
+});
 
 // 5. Arranque del servidor y verificación de MySQL
 const PUERTO = process.env.PORT || 3000;
