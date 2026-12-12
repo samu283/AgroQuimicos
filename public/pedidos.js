@@ -1,6 +1,3 @@
-// ============================================================
-// pedidos.js · Tabla de pedidos: ver detalle y cancelar.
-// ============================================================
 (function () {
     const cuerpo = document.getElementById("lista-pedidos");
     const dialogo = document.getElementById("detalle-pedido");

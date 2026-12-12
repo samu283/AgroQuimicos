@@ -1,7 +1,3 @@
-// ============================================================
-// menu-ver-carrito.js · Botón "Ver carrito": abre una ventana sobre el menú.
-// Necesita carrito.js y menu-carrito.js cargados antes.
-// ============================================================
 (function () {
     const ventana = document.getElementById("ventana-carrito");
 

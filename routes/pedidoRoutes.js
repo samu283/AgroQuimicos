@@ -1,7 +1,3 @@
-// ============================================================
-// pedidoRoutes.js · Crear, ver y cancelar pedidos en MySQL.
-// Cada usuario ve solo sus pedidos; el admin los ve todos.
-// ============================================================
 const express = require("express");
 
 function crearPedidoRouter(pool) {
@@ -58,7 +54,6 @@ function crearPedidoRouter(pool) {
       conexion = await pool.getConnection();
       await conexion.beginTransaction();
 
-      // El precio se comprueba en la base de datos: no se confía en el navegador.
       for (const p of productos) {
         const [filas] = await conexion.query(
           "SELECT id FROM productos WHERE nombre = ? AND precio = ? AND disponible = 1 LIMIT 1",

@@ -49,7 +49,6 @@ const Carrito = (function () {
         return "$" + Number(valor).toLocaleString("es-CO");
     }
 
-    // Dibuja el carrito en #items-carrito y #total-carrito.
     function pintar(alQuitar) {
         const lista = document.getElementById("items-carrito");
         const items = leer();

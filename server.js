@@ -1,7 +1,3 @@
-// ============================================================
-// server.js · Arranca el servidor: sirve la página y la API.
-// Ejecutar con:  npm start     (necesita el archivo .env)
-// ============================================================
 const express = require("express");
 const mysql = require("mysql2/promise");
 const path = require("path");
@@ -16,7 +12,6 @@ const { crearPedidoRouter } = require("./routes/pedidoRoutes.js");
 
 const app = express();
 
-// 1. Conexión a MySQL (debe ir antes de crear routers o handlers que usen pool)
 const pool = mysql.createPool({
   host: process.env.DB_HOST || "localhost",
   user: process.env.DB_USER || "root",
@@ -27,7 +22,6 @@ const pool = mysql.createPool({
   connectionLimit: 5,
 });
 
-// 2. Middlewares globales
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -71,7 +65,6 @@ const upload = multer({
 
 app.use(express.static(__dirname));
 
-// Middleware para permitir crear/eliminar productos solo a administradores
 function soloAdmin(req, res, next) {
   if (!req.session || !req.session.usuario) {
     return res.status(401).json({ errores: { general: "Debes iniciar sesión." } });
@@ -82,7 +75,6 @@ function soloAdmin(req, res, next) {
   next();
 }
 
-// 4. Rutas de la API
 const h = crearHandlers(pool, config);
 const authRouter = crearAuthRouter(pool);
 
@@ -94,7 +86,6 @@ app.get("/api/registros", h.listar);
 app.post("/api/registros", soloAdmin, upload.single("imagen"), h.crear);
 app.delete("/api/registros/:id", soloAdmin, h.eliminar);
 
-// Manejo de errores de Multer (ej. archivo muy pesado o no es imagen)
 app.use(function (err, req, res, next) {
   if (err && err.name === "MulterError") {
     return res.status(400).json({ errores: { imagen: "Error al subir la imagen: " + err.message } });
@@ -105,7 +96,6 @@ app.use(function (err, req, res, next) {
   next();
 });
 
-// 5. Arranque del servidor y verificación de MySQL
 const PUERTO = process.env.PORT || 3000;
 
 app.listen(PUERTO, async function () {

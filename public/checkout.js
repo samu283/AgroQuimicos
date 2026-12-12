@@ -1,6 +1,3 @@
-// ============================================================
-// checkout.js · Muestra el carrito y guarda el pedido.
-// ============================================================
 (function () {
     const formulario = document.getElementById("form-pedido");
     const mensaje = document.getElementById("mensaje-pedido");
