@@ -2,6 +2,8 @@
 // handlers.js · SOLUCIÓN. Qué hace el servidor en cada ruta.
 // Reciben el "pool" de conexiones y la configuración de la tabla.
 // ============================================================
+const fs = require("fs");
+const path = require("path");
 const { validarCampos } = require("./validacion.js");
 
 // Convierte los errores de MySQL en respuestas claras SIN revelar detalles internos.
@@ -23,8 +25,6 @@ function responderError(res, error) {
 function crearHandlers(pool, config) {
   const columnas = config.campos.map(c => c.nombre);
   const lista = columnas.join(", ");
-  // OJO: el nombre de la tabla y las columnas salen de NUESTRO archivo de configuración,
-  // nunca de lo que envía el usuario. Los valores del usuario SIEMPRE van con "?".
 
   async function listar(req, res) {
     try {
@@ -38,36 +38,37 @@ function crearHandlers(pool, config) {
   }
 
   async function crear(req, res) {
-    const { errores, valores } = validarCampos(config.campos, req.body || {}, config.reglas);
+    const cuerpoEntrada = { ...(req.body || {}) };
+
+    if (req.file) {
+      cuerpoEntrada.imagen = "img/productos/" + req.file.filename;
+    }
+
+    const { errores, valores } = validarCampos(config.campos, cuerpoEntrada, config.reglas);
     if (Object.keys(errores).length > 0) {
+      // Si hubo error de validación y ya se subió un archivo, borramos el archivo huérfano
+      if (req.file) {
+        fs.unlink(req.file.path, () => {});
+      }
       return res.status(400).json({ errores });
     }
+
     try {
-       const marcas = columnas.map(() => "?").join(",");
-       const sql = "INSERT INTO " + config.tabla + " (" + lista + ") VALUES (" + marcas + ")";
-       const [resultado] = await pool.execute(sql, columnas.map(c => valores[c]));
+      const marcas = columnas.map(() => "?").join(", ");
+      const sql = "INSERT INTO " + config.tabla + " (" + lista + ") VALUES (" + marcas + ")";
+      const [resultado] = await pool.execute(sql, columnas.map(c => valores[c]));
 
-       const [filas ] = await pool.execute (
-          "SELECT id, " + lista + " FROM " + config.tabla + " WHERE id = ?",
+      const [filas] = await pool.execute(
+        "SELECT id, " + lista + " FROM " + config.tabla + " WHERE id = ?",
         [resultado.insertId]
-
-       );
-       res.status(201).json(filas[0])
+      );
+      res.status(201).json(filas[0]);
     } catch (error) {
+      if (req.file) {
+        fs.unlink(req.file.path, () => {});
+      }
       responderError(res, error);
     }
-   
-
-
-    // TODO 4: guarda en MySQL con un INSERT que use "?" para cada valor
-    //   const marcas = columnas.map(() => "?").join(", ");
-    //   const sql = "INSERT INTO " + config.tabla + " (" + lista + ") VALUES (" + marcas + ")";
-    //   const [resultado] = await pool.execute(sql, columnas.map(c => valores[c]));
-    //   resultado.insertId es el id que asignó AUTO_INCREMENT: busca la fila con
-    //   "SELECT id, " + lista + " FROM " + config.tabla + " WHERE id = ?" y responde
-    //   res.status(201).json(filas[0]). Envuelve todo en try/catch con responderError(res, error).
-    // Por ahora responde que falta este paso:
-    
   }
 
   async function eliminar(req, res) {
@@ -76,17 +77,33 @@ function crearHandlers(pool, config) {
       return res.status(400).json({ errores: { general: "El id no es válido." } });
     }
     try {
+      // Si la tabla tiene columna imagen, recuperamos la ruta para borrar el archivo local si aplica
+      let rutaImagen = null;
+      if (columnas.includes("imagen")) {
+        const [prev] = await pool.execute(
+          "SELECT imagen FROM " + config.tabla + " WHERE id = ?",
+          [id]
+        );
+        if (prev.length > 0 && typeof prev[0].imagen === "string" && prev[0].imagen.startsWith("img/productos/")) {
+          rutaImagen = path.join(__dirname, prev[0].imagen);
+        }
+      }
+
       const [resultado] = await pool.execute("DELETE FROM " + config.tabla + " WHERE id = ?", [id]);
       if (resultado.affectedRows === 0) {
         return res.status(404).json({ errores: { general: "No existe ese registro." } });
       }
+
+      if (rutaImagen) {
+        fs.unlink(rutaImagen, () => {});
+      }
+
       res.status(204).end();
     } catch (error) {
       responderError(res, error);
     }
   }
 
-  // Le dice a la página qué campos tiene la tabla, para dibujar el formulario.
   function esquema(req, res) {
     res.json({
       titulo: config.titulo,
