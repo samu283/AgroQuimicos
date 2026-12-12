@@ -32,6 +32,9 @@
         if (boton) agregar(leerProducto(boton.closest("li")));
     });
 
+    // Lo usa menu-detalle.js
+    window.MenuCarrito = { leerProducto, agregar };
+
     window.addEventListener("pageshow", actualizarContador);
     actualizarContador();
 })();

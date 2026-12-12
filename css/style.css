@@ -576,3 +576,13 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px; }
 .aviso.visible {
     display: block;
 }
+
+.detalle {
+    width: 340px;
+    max-width: 90%;
+    text-align: center;
+}
+
+.detalle img {
+    width: 100%;
+}

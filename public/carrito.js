@@ -34,5 +34,9 @@ const Carrito = (function () {
         return leer().reduce((suma, i) => suma + i.cantidad, 0);
     }
 
-    return { leer, agregar, cantidad };
+    function formatear(valor) {
+        return "$" + Number(valor).toLocaleString("es-CO");
+    }
+
+    return { leer, agregar, cantidad, formatear };
 })();
