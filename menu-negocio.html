@@ -24,7 +24,7 @@
                 </div>
             </form>
 
-            <a href="checkout.html" class="boton secundario chico carrito"><span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span> Ver carrito (2)</a>
+            <a href="checkout.html" class="boton secundario chico carrito"><span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span> Ver carrito (<span id="contador-carrito">0</span>)</a>
         </div>
 
         <ul class="menu-productos">
@@ -169,6 +169,10 @@
         <p>Somos una empresa dedicada a la venta de productos químicos y veterinarios para el cuidado.</p>
     </footer>
 
+    <p id="aviso-carrito" class="aviso" role="status"></p>
+
+    <script src="public/carrito.js"></script>
+    <script src="public/menu-carrito.js"></script>
     <script>
         (async function inicializarMenu() {
             const lista = document.querySelector(".menu-productos");
