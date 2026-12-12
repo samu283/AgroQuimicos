@@ -1,11 +1,7 @@
-// ============================================================
-// carrito.js · Carrito de compras guardado en el navegador (localStorage).
-// Lo usan menu-negocio.html y checkout.html.
-// ============================================================
+
 const Carrito = (function () {
     const CLAVE = "carrito-agroquimicos";
-    let memoria = []; // respaldo si el navegador bloquea localStorage
-
+    let memoria = []; 
     function leer() {
         try {
             const datos = JSON.parse(localStorage.getItem(CLAVE));
