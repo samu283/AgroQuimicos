@@ -561,3 +561,18 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px; }
 .formulario .acciones { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; }
 #estado { color: #0F7A52; font-weight: bold; }
 .btn-peligro { background: #C0392B; color: #FFFFFF; }
+
+/* ---------- Carrito y detalle del producto ---------- */
+.aviso {
+    display: none;
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    padding: 10px;
+    background: #14361a;
+    color: white;
+}
+
+.aviso.visible {
+    display: block;
+}

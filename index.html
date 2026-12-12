@@ -10,6 +10,13 @@
 </head>
 <body>
   <header class="site-header">
+        <nav aria-label="Acceso de usuario" style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 8px 16px;">
+            <span id="nav-saludo" style="font-weight: 600;">Invitado</span>
+            <a id="link-login" href="login.html" class="boton principal">Iniciar sesión</a>
+            <a id="link-registro" href="registro.html" class="boton secundario">¿No tienes cuenta? Regístrate</a>
+            <button id="btn-logout-nav" type="button" class="boton secundario" hidden>Cerrar sesión</button>
+        </nav>
+
     <h1>Agroquimicos</h1>
     <p>Disfruta de todo el catalogo de agroquimicos la cordialidad</p>
   </header>
@@ -37,6 +44,32 @@
       
     </section>
   </main>
+
+    <script>
+        (async function verificarSesionHeader() {
+            const saludo = document.getElementById("nav-saludo");
+            const linkLogin = document.getElementById("link-login");
+            const linkRegistro = document.getElementById("link-registro");
+            const btnLogout = document.getElementById("btn-logout-nav");
+
+            try {
+                const res = await fetch("/api/auth/perfil");
+                if (res.ok) {
+                    const data = await res.json();
+                    saludo.textContent = `Hola, ${data.usuario.nombre} (${data.usuario.rol})`;
+                    linkLogin.textContent = "Mi panel";
+                    linkLogin.href = data.usuario.rol === "admin" ? "admin-productos.html" : "login.html";
+                    linkRegistro.hidden = true;
+                    btnLogout.hidden = false;
+                }
+            } catch (_) {}
+
+            btnLogout.addEventListener("click", async () => {
+                await fetch("/api/auth/logout", { method: "POST" });
+                window.location.reload();
+            });
+        })();
+    </script>
 
   <footer class="site-footer">
     <p>Agroquimicos  · Barranquilla</p>
