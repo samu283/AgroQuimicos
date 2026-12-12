@@ -1,24 +1,17 @@
-
 const formulario = document.getElementById("formulario");
 const estado = document.getElementById("estado");
 const contenedor = document.getElementById("contenedor");
 const contador = document.getElementById("contador");
 const errorGeneral = document.getElementById("error-general");
 
-
-
 // ============================================================
 // app.js (página) · SOLUCIÓN. Habla con el servidor usando fetch.
 // ============================================================
 
+let esquema = null; // qué campos tiene la tabla (lo pide al servidor)
 
-
-let esquema = null;   // qué campos tiene la tabla (lo pide al servidor)
-
-// ---------- Dibujar el formulario según el esquema (ya hecho) ----------
+// ---------- Dibujar el formulario según el esquema ----------
 function construirFormulario() {
-  const acciones = formulario.querySelector(".acciones");
-
   esquema.campos.forEach(function (campo) {
     const caja = document.createElement("div");
     caja.className = "campo";
@@ -41,20 +34,28 @@ function construirFormulario() {
         opcion.textContent = o;
         entrada.appendChild(opcion);
       });
+    } else if (campo.nombre === "imagen") {
+      entrada = document.createElement("input");
+      entrada.type = "file";
+      entrada.accept = "image/*";
+    } else if (campo.nombre === "descripcion" || (campo.max && campo.max >= 200)) {
+      entrada = document.createElement("textarea");
+      entrada.rows = 3;
     } else {
       entrada = document.createElement("input");
       entrada.type = "text";
       entrada.autocomplete = "off";
     }
+
     entrada.id = "input-" + campo.nombre;
     entrada.name = campo.nombre;
 
     const mensaje = document.createElement("p");
     mensaje.className = "mensaje-error";
     mensaje.id = "error-" + campo.nombre;
-
+    const acciones = formulario.querySelector(".acciones");
     caja.append(etiqueta, entrada, mensaje);
-    formulario.insertBefore(caja, errorGeneral);
+    formulario.insertBefore(caja, acciones);
   });
 }
 
@@ -78,7 +79,18 @@ function pintarTabla(registros) {
     const tr = cuerpo.insertRow();
     ["id"].concat(esquema.campos.map(c => c.nombre)).forEach(function (nombre) {
       const td = tr.insertCell();
-      td.textContent = fila[nombre] === null ? "—" : fila[nombre];   // textContent: nunca innerHTML con datos
+      if (nombre === "imagen" && fila[nombre]) {
+        const img = document.createElement("img");
+        img.src = fila[nombre];
+        img.alt = fila.nombre || "Producto";
+        img.style.width = "56px";
+        img.style.height = "56px";
+        img.style.objectFit = "cover";
+        img.style.borderRadius = "6px";
+        td.appendChild(img);
+      } else {
+        td.textContent = fila[nombre] === null || fila[nombre] === undefined ? "—" : fila[nombre];
+      }
     });
     const celdaBoton = tr.insertCell();
     const borrar = document.createElement("button");
@@ -91,7 +103,7 @@ function pintarTabla(registros) {
   contenedor.appendChild(tabla);
 }
 
-// ---------- TODO A: pedir los registros al servidor (GET) ----------
+// ---------- Pedir los registros al servidor (GET) ----------
 async function cargarRegistros() {
   const respuesta = await fetch("/api/registros");
   const registros = await respuesta.json();
@@ -107,46 +119,34 @@ function mostrarErrores(errores) {
   errorGeneral.textContent = errores.general || "";
 }
 
-// ---------- TODO B: enviar el formulario al servidor (POST) ----------
+// ---------- Enviar el formulario al servidor (POST con FormData) ----------
 formulario.addEventListener("submit", async function (evento) {
   evento.preventDefault();
-  const datos = Object.fromEntries(new FormData(formulario));
+  const formData = new FormData(formulario);
   estado.textContent = "";
- try {
-  const respuesta = await fetch("/api/registros", {
-       method: "POST",
-       headers: { "Content-Type": "application/json" },
-       body: JSON.stringify(datos),
-   });
-   const cuerpo = await respuesta.json();
 
-   if (!respuesta.ok) {
-    mostrarErrores(cuerpo.errores  || {})
-    return ;
-   }
-   mostrarErrores({});
-   formulario.reset();
-   await cargarRegistros();
-   estado.textContent = "Guardado en MySQL ✔";
- } catch (error) {
-   errorGeneral.textContent = "No se pudo conectar con el servidor.";
- }
-  // TODO 6: enviar los datos al servidor
-  //   const respuesta = await fetch("/api/registros", {
-  //     method: "POST",
-  //     headers: { "Content-Type": "application/json" },
-  //     body: JSON.stringify(datos),
-  //   });
-  //   const cuerpo = await respuesta.json();
-  //   - si !respuesta.ok: mostrarErrores(cuerpo.errores || {}); return;
-  //   - si salió bien: mostrarErrores({}); formulario.reset(); await cargarRegistros();
-  //                    estado.textContent = "Guardado en MySQL ✔";
-  //   Envuelve todo en try/catch: en el catch escribe en errorGeneral
-  //   "No se pudo conectar con el servidor."
-  console.log("Datos que se enviarán:", datos);
+  try {
+    const respuesta = await fetch("/api/registros", {
+      method: "POST",
+      body: formData,
+    });
+    const cuerpo = await respuesta.json();
+
+    if (!respuesta.ok) {
+      mostrarErrores(cuerpo.errores || {});
+      return;
+    }
+
+    mostrarErrores({});
+    formulario.reset();
+    await cargarRegistros();
+    estado.textContent = "Guardado en MySQL ✔";
+  } catch (error) {
+    errorGeneral.textContent = "No se pudo conectar con el servidor.";
+  }
 });
 
-// ---------- Bonus: eliminar (DELETE) ----------
+// ---------- Eliminar (DELETE) ----------
 async function eliminarRegistro(id) {
   const respuesta = await fetch("/api/registros/" + id, { method: "DELETE" });
   if (respuesta.ok) {
@@ -169,4 +169,3 @@ async function iniciar() {
   }
 }
 iniciar();
-
