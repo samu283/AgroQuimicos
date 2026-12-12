@@ -14,7 +14,13 @@
     </header>
 
     <main>
-        <form class="tarjeta" action="/procesar-pedido" method="POST">
+        <section class="tarjeta resumen-carrito">
+            <h2>Tu carrito</h2>
+            <ul id="items-carrito"></ul>
+            <p id="total-carrito" class="precio"></p>
+        </section>
+
+        <form id="form-pedido" class="tarjeta">
 
             <div class="campo">
                 <label for="direccion">Dirección de Entrega *</label>
@@ -44,6 +50,8 @@
                     name="notas"
                     placeholder="Ej: Dejar en portería, el timbre no sirve..."></textarea>
             </div>
+
+            <p id="mensaje-pedido" role="alert"></p>
 
             <div class="botones">
                 <button type="submit" class="boton principal"><span class="material-symbols-outlined" aria-hidden="true">send</span> Enviar pedido</button>
@@ -83,5 +91,7 @@
     <p>Somos una empresa dedicada a la venta de productos químicos y veterinarios para el cuidado.</p>
 
 </footer>
+    <script src="public/carrito.js"></script>
+    <script src="public/checkout.js"></script>
 </body>
 </html>

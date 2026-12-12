@@ -586,3 +586,23 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px; }
 .detalle img {
     width: 100%;
 }
+
+/* ---------- Carrito y pedidos ---------- */
+.resumen-carrito ul {
+    list-style: none;
+    padding: 0;
+}
+
+.resumen-carrito li {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+#carrito-pagar[hidden] {
+    display: none;
+}
+
+.texto-pedido {
+    white-space: pre-line;
+}

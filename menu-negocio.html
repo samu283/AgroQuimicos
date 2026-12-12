@@ -169,6 +169,16 @@
         <p>Somos una empresa dedicada a la venta de productos químicos y veterinarios para el cuidado.</p>
     </footer>
 
+    <dialog id="ventana-carrito" class="detalle resumen-carrito" aria-labelledby="carrito-titulo">
+        <h2 id="carrito-titulo">Tu carrito</h2>
+        <ul id="items-carrito"></ul>
+        <p id="total-carrito" class="precio"></p>
+        <div class="botones centrado">
+            <a id="carrito-pagar" href="checkout.html" class="boton principal">Ir a pagar</a>
+            <button type="button" id="carrito-cerrar" class="boton secundario">Cerrar</button>
+        </div>
+    </dialog>
+
     <dialog id="detalle-producto" class="detalle" aria-labelledby="detalle-nombre">
         <img id="detalle-imagen" src="img/Logo.jpg" alt="">
         <h2 id="detalle-nombre"></h2>
@@ -185,6 +195,7 @@
     <script src="public/carrito.js"></script>
     <script src="public/menu-carrito.js"></script>
     <script src="public/menu-detalle.js"></script>
+    <script src="public/menu-ver-carrito.js"></script>
     <script>
         (async function inicializarMenu() {
             const lista = document.querySelector(".menu-productos");

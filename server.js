@@ -12,6 +12,7 @@ const session = require("express-session");
 const config = require("./tabla.js");
 const { crearHandlers } = require("./handlers.js");
 const { crearAuthRouter } = require("./routes/authRoutes.js");
+const { crearPedidoRouter } = require("./routes/pedidoRoutes.js");
 
 const app = express();
 
@@ -86,6 +87,7 @@ const h = crearHandlers(pool, config);
 const authRouter = crearAuthRouter(pool);
 
 app.use("/api/auth", authRouter);
+app.use("/api/pedidos", crearPedidoRouter(pool));
 
 app.get("/api/esquema", h.esquema);
 app.get("/api/registros", h.listar);
