@@ -169,10 +169,22 @@
         <p>Somos una empresa dedicada a la venta de productos químicos y veterinarios para el cuidado.</p>
     </footer>
 
+    <dialog id="detalle-producto" class="detalle" aria-labelledby="detalle-nombre">
+        <img id="detalle-imagen" src="img/Logo.jpg" alt="">
+        <h2 id="detalle-nombre"></h2>
+        <p id="detalle-precio" class="precio"></p>
+        <p id="detalle-descripcion"></p>
+        <div class="botones centrado">
+            <button type="button" id="detalle-agregar" class="boton principal">Agregar al carrito</button>
+            <button type="button" id="detalle-cerrar" class="boton secundario">Cerrar</button>
+        </div>
+    </dialog>
+
     <p id="aviso-carrito" class="aviso" role="status"></p>
 
     <script src="public/carrito.js"></script>
     <script src="public/menu-carrito.js"></script>
+    <script src="public/menu-detalle.js"></script>
     <script>
         (async function inicializarMenu() {
             const lista = document.querySelector(".menu-productos");
@@ -239,9 +251,19 @@
 
                     productos.forEach((prod) => {
                         const nombre = (prod.nombre || "").trim();
-                        if (!nombre || existentes.has(nombre.toLowerCase())) return;
+                        if (!nombre) return;
+
+                        // Producto que ya está en la página: solo le guardamos la descripción.
+                        if (existentes.has(nombre.toLowerCase())) {
+                            const yaExiste = Array.from(lista.querySelectorAll("li")).find(
+                                (item) => item.querySelector("h2").textContent.trim().toLowerCase() === nombre.toLowerCase()
+                            );
+                            if (yaExiste) yaExiste.dataset.descripcion = prod.descripcion || "";
+                            return;
+                        }
 
                         const li = document.createElement("li");
+                        li.dataset.descripcion = prod.descripcion || "";
 
                         const img = document.createElement("img");
                         img.className = "producto-img";

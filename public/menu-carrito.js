@@ -1,4 +1,3 @@
-
 (function () {
     const lista = document.querySelector(".menu-productos");
     const contador = document.getElementById("contador-carrito");
@@ -31,6 +30,9 @@
         const boton = e.target.closest("button.principal");
         if (boton) agregar(leerProducto(boton.closest("li")));
     });
+
+
+    window.MenuCarrito = { leerProducto, agregar };
 
     window.addEventListener("pageshow", actualizarContador);
     actualizarContador();
