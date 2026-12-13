@@ -4,15 +4,15 @@ const contenedor = document.getElementById("contenedor");
 const contador = document.getElementById("contador");
 const errorGeneral = document.getElementById("error-general");
 
-// ============================================================
-// app.js (página) · SOLUCIÓN. Habla con el servidor usando fetch.
-// ============================================================
+let esquema = null;
 
-let esquema = null; // qué campos tiene la tabla (lo pide al servidor)
-
-// ---------- Dibujar el formulario según el esquema ----------
 function construirFormulario() {
+  if (!esquema || !esquema.campos) return;
+
   esquema.campos.forEach(function (campo) {
+    // No duplicar si ya existe
+    if (document.getElementById("campo-" + campo.nombre)) return;
+
     const caja = document.createElement("div");
     caja.className = "campo";
     caja.id = "campo-" + campo.nombre;
@@ -28,7 +28,7 @@ function construirFormulario() {
       vacia.value = "";
       vacia.textContent = "Elige una…";
       entrada.appendChild(vacia);
-      campo.opciones.forEach(function (o) {
+      (campo.opciones || []).forEach(function (o) {
         const opcion = document.createElement("option");
         opcion.value = o;
         opcion.textContent = o;
@@ -41,10 +41,17 @@ function construirFormulario() {
     } else if (campo.nombre === "descripcion" || (campo.max && campo.max >= 200)) {
       entrada = document.createElement("textarea");
       entrada.rows = 3;
+      entrada.placeholder = "Describe el producto...";
+    } else if (campo.tipo === "entero") {
+      entrada = document.createElement("input");
+      entrada.type = "number";
+      entrada.min = campo.min || 0;
+      entrada.placeholder = campo.etiqueta;
     } else {
       entrada = document.createElement("input");
       entrada.type = "text";
       entrada.autocomplete = "off";
+      entrada.placeholder = campo.etiqueta;
     }
 
     entrada.id = "input-" + campo.nombre;
@@ -53,16 +60,27 @@ function construirFormulario() {
     const mensaje = document.createElement("p");
     mensaje.className = "mensaje-error";
     mensaje.id = "error-" + campo.nombre;
+
     const acciones = formulario.querySelector(".acciones");
     caja.append(etiqueta, entrada, mensaje);
-    formulario.insertBefore(caja, acciones);
+    if (acciones) {
+      formulario.insertBefore(caja, acciones);
+    } else {
+      formulario.appendChild(caja);
+    }
   });
 }
 
-// ---------- Pintar la tabla de registros ----------
 function pintarTabla(registros) {
-  contador.textContent = registros.length + " registros (los 100 más recientes)";
+  if (!Array.isArray(registros)) registros = [];
+  if (contador) contador.textContent = registros.length + " productos registrados";
+  if (!contenedor) return;
   contenedor.innerHTML = "";
+
+  if (registros.length === 0) {
+    contenedor.innerHTML = '<p class="empty-state" style="padding:2rem;">Aún no hay productos. Agrega el primero arriba.</p>';
+    return;
+  }
 
   const tabla = document.createElement("table");
   tabla.className = "tabla-registros";
@@ -83,10 +101,7 @@ function pintarTabla(registros) {
         const img = document.createElement("img");
         img.src = fila[nombre];
         img.alt = fila.nombre || "Producto";
-        img.style.width = "56px";
-        img.style.height = "56px";
-        img.style.objectFit = "cover";
-        img.style.borderRadius = "6px";
+        img.style.cssText = "width:56px;height:56px;object-fit:cover;border-radius:8px;";
         td.appendChild(img);
       } else {
         td.textContent = fila[nombre] === null || fila[nombre] === undefined ? "—" : fila[nombre];
@@ -94,7 +109,8 @@ function pintarTabla(registros) {
     });
     const celdaBoton = tr.insertCell();
     const borrar = document.createElement("button");
-    borrar.className = "btn btn-peligro";
+    borrar.type = "button";
+    borrar.className = "boton cancelar chico";
     borrar.textContent = "Eliminar";
     borrar.addEventListener("click", function () { eliminarRegistro(fila.id); });
     celdaBoton.appendChild(borrar);
@@ -103,69 +119,85 @@ function pintarTabla(registros) {
   contenedor.appendChild(tabla);
 }
 
-// ---------- Pedir los registros al servidor (GET) ----------
 async function cargarRegistros() {
-  const respuesta = await fetch("/api/registros");
-  const registros = await respuesta.json();
-  pintarTabla(registros);
-}
-
-// ---------- Errores que devuelve el servidor ----------
-function mostrarErrores(errores) {
-  esquema.campos.forEach(function (campo) {
-    document.getElementById("error-" + campo.nombre).textContent = errores[campo.nombre] || "";
-    document.getElementById("campo-" + campo.nombre).classList.toggle("error", Boolean(errores[campo.nombre]));
-  });
-  errorGeneral.textContent = errores.general || "";
-}
-
-// ---------- Enviar el formulario al servidor (POST con FormData) ----------
-formulario.addEventListener("submit", async function (evento) {
-  evento.preventDefault();
-  const formData = new FormData(formulario);
-  estado.textContent = "";
-
   try {
-    const respuesta = await fetch("/api/registros", {
-      method: "POST",
-      body: formData,
-    });
-    const cuerpo = await respuesta.json();
-
-    if (!respuesta.ok) {
-      mostrarErrores(cuerpo.errores || {});
-      return;
-    }
-
-    mostrarErrores({});
-    formulario.reset();
-    await cargarRegistros();
-    estado.textContent = "Guardado en MySQL ✔";
-  } catch (error) {
-    errorGeneral.textContent = "No se pudo conectar con el servidor.";
-  }
-});
-
-// ---------- Eliminar (DELETE) ----------
-async function eliminarRegistro(id) {
-  const respuesta = await fetch("/api/registros/" + id, { method: "DELETE" });
-  if (respuesta.ok) {
-    await cargarRegistros();
-  } else {
-    errorGeneral.textContent = "No se pudo eliminar el registro.";
+    const respuesta = await fetch("/api/registros");
+    const registros = await respuesta.json();
+    pintarTabla(registros);
+  } catch (_) {
+    if (errorGeneral) errorGeneral.textContent = "No se pudieron cargar los productos.";
   }
 }
 
-// ---------- Al abrir la página ----------
+function mostrarErrores(errores) {
+  if (!esquema) return;
+  esquema.campos.forEach(function (campo) {
+    const el = document.getElementById("error-" + campo.nombre);
+    const caja = document.getElementById("campo-" + campo.nombre);
+    if (el) el.textContent = errores[campo.nombre] || "";
+    if (caja) caja.classList.toggle("error", Boolean(errores[campo.nombre]));
+  });
+  if (errorGeneral) errorGeneral.textContent = errores.general || "";
+}
+
+if (formulario) {
+  formulario.addEventListener("submit", async function (evento) {
+    evento.preventDefault();
+    const formData = new FormData(formulario);
+    if (estado) estado.textContent = "Guardando...";
+
+    try {
+      const respuesta = await fetch("/api/registros", {
+        method: "POST",
+        body: formData,
+      });
+      const cuerpo = await respuesta.json();
+
+      if (!respuesta.ok) {
+        mostrarErrores(cuerpo.errores || { general: cuerpo.error || "Error al guardar" });
+        if (estado) estado.textContent = "";
+        return;
+      }
+
+      mostrarErrores({});
+      formulario.reset();
+      await cargarRegistros();
+      if (estado) estado.textContent = "✓ Producto guardado correctamente";
+    } catch (error) {
+      if (errorGeneral) errorGeneral.textContent = "No se pudo conectar con el servidor.";
+      if (estado) estado.textContent = "";
+    }
+  });
+}
+
+async function eliminarRegistro(id) {
+  if (!confirm("¿Eliminar este producto?")) return;
+  try {
+    const respuesta = await fetch("/api/registros/" + id, { method: "DELETE" });
+    if (respuesta.ok) {
+      await cargarRegistros();
+    } else {
+      if (errorGeneral) errorGeneral.textContent = "No se pudo eliminar el registro.";
+    }
+  } catch (_) {
+    if (errorGeneral) errorGeneral.textContent = "Error de conexión al eliminar.";
+  }
+}
+
 async function iniciar() {
   try {
     const respuesta = await fetch("/api/esquema");
+    if (!respuesta.ok) throw new Error("esquema");
     esquema = await respuesta.json();
-    document.getElementById("titulo").textContent = esquema.titulo;
+    const tituloEl = document.getElementById("titulo");
+    if (tituloEl && esquema.titulo) tituloEl.textContent = esquema.titulo;
     construirFormulario();
     await cargarRegistros();
   } catch (error) {
-    document.getElementById("titulo").textContent = "No se pudo conectar con el servidor";
+    const tituloEl = document.getElementById("titulo");
+    if (tituloEl) tituloEl.textContent = "No se pudo conectar con el servidor";
+    if (errorGeneral) errorGeneral.textContent = "Revisa que el servidor esté corriendo (npm start) y MySQL activo.";
   }
 }
+
 iniciar();

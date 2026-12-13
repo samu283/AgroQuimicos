@@ -1,97 +1,267 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Datos</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,arrow_back,arrow_forward,arrow_upward,close,inventory_2,local_shipping,search,send,shopping_cart,visibility" />
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Checkout · AgroQuímicos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header class="site-header">
-        <h1>Agroquimicos la Cordialidad</h1>
-        <p>Datos de entrega</p>
-    </header>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="logo">
+        <img src="img/Logo.jpg" alt="Logo">
+        Agro<span>Químicos</span>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" class="boton secundario chico" id="btn-tema" title="Cambiar tema">
+          <span class="material-symbols-outlined">dark_mode</span>
+        </button>
+        <a href="menu-negocio.html" class="boton secundario chico">
+          <span class="material-symbols-outlined">arrow_back</span> Seguir comprando
+        </a>
+      </div>
+    </div>
+  </header>
 
-    <main>
-        <section class="tarjeta resumen-carrito">
-            <h2>Tu carrito</h2>
-            <ul id="items-carrito"></ul>
-            <p id="total-carrito" class="precio"></p>
-        </section>
+  <section class="hero" style="padding: 1.5rem 1.25rem;">
+    <h1 style="font-size: 1.5rem;">Finalizar pedido</h1>
+    <p>Revisa tu carrito, elige cómo pagar y completa la entrega</p>
+  </section>
 
-        <form id="form-pedido" class="tarjeta">
+  <main>
+    <div id="vista-checkout">
+      <div class="checkout-grid">
+        <div>
+          <!-- Datos de entrega -->
+          <form id="form-pedido" class="tarjeta" style="margin-bottom:1.25rem;">
+            <h2 class="section-title" style="margin-bottom:1.25rem;">
+              <span class="material-symbols-outlined">local_shipping</span>
+              Datos de entrega
+            </h2>
 
             <div class="campo">
-                <label for="direccion">Dirección de Entrega *</label>
-                <textarea
-                    id="direccion"
-                    name="direccion"
-                    placeholder="Calle, número, apartamento, referencias..."
-                    required></textarea>
+              <label for="direccion">Dirección de entrega *</label>
+              <textarea id="direccion" name="direccion" placeholder="Calle, número, barrio, referencias..." required></textarea>
+            </div>
+            <div class="campo">
+              <label for="telefono">Teléfono (10 dígitos) *</label>
+              <input type="tel" id="telefono" name="telefono" pattern="[0-9]{10}" title="10 dígitos" placeholder="3001234567" required>
+            </div>
+            <div class="campo">
+              <label for="notas">Notas (opcional)</label>
+              <textarea id="notas" name="notas" placeholder="Ej: Dejar en portería..."></textarea>
+            </div>
+          </form>
+
+          <!-- Pasarela de pago simulada -->
+          <div class="tarjeta">
+            <h2 class="section-title" style="margin-bottom:1.25rem;">
+              <span class="material-symbols-outlined">payments</span>
+              Método de pago
+            </h2>
+
+            <div class="pago-metodos" id="pago-metodos">
+              <button type="button" class="pago-metodo seleccionado" data-metodo="efectivo">
+                <span class="material-symbols-outlined">payments</span>
+                Efectivo
+              </button>
+              <button type="button" class="pago-metodo" data-metodo="transferencia">
+                <span class="material-symbols-outlined">account_balance</span>
+                Transferencia
+              </button>
+              <button type="button" class="pago-metodo" data-metodo="tarjeta">
+                <span class="material-symbols-outlined">credit_card</span>
+                Tarjeta
+              </button>
+              <button type="button" class="pago-metodo" data-metodo="nequi">
+                <span class="material-symbols-outlined">smartphone</span>
+                Nequi / Daviplata
+              </button>
             </div>
 
-            <div class="campo">
-                <label for="telefono">Teléfono (10 dígitos) *</label>
-                <input
-                    type="tel"
-                    id="telefono"
-                    name="telefono"
-                    pattern="[0-9]{10}"
-                    title="Introduce un teléfono de 10 dígitos (solo números)"
-                    placeholder="Ej: 5512345678"
-                    required>
-            </div>
-
-            <div class="campo">
-                <label for="notas">Notas Opcionales</label>
-                <textarea
-                    id="notas"
-                    name="notas"
-                    placeholder="Ej: Dejar en portería, el timbre no sirve..."></textarea>
+            <div class="pago-tarjeta-campos" id="campos-tarjeta">
+              <div class="campo">
+                <label for="num-tarjeta">Número de tarjeta (simulado)</label>
+                <input type="text" id="num-tarjeta" placeholder="4111 1111 1111 1111" maxlength="19">
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+                <div class="campo">
+                  <label for="vencto">Vencimiento</label>
+                  <input type="text" id="vcto" placeholder="MM/AA" maxlength="5">
+                </div>
+                <div class="campo">
+                  <label for="cvv">CVV</label>
+                  <input type="text" id="cvv" placeholder="123" maxlength="4">
+                </div>
+              </div>
+              <p style="font-size:0.8rem; color:var(--gris-500);">Esto es una simulación. No se cobra ninguna tarjeta real.</p>
             </div>
 
             <p id="mensaje-pedido" role="alert"></p>
 
-            <div class="botones">
-                <button type="submit" class="boton principal"><span class="material-symbols-outlined" aria-hidden="true">send</span> Enviar pedido</button>
-                <a href="menu-negocio.html" class="boton secundario"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span> Volver al menú</a>
-                <a href="index.html" class="boton cancelar"><span class="material-symbols-outlined" aria-hidden="true">close</span> Cancelar</a>
-            </div>
+            <button type="button" id="btn-confirmar-pago" class="boton principal bloque grande" style="margin-top:0.75rem;">
+              <span class="material-symbols-outlined">lock</span>
+              Confirmar y pagar
+            </button>
+          </div>
+        </div>
 
-        </form>
-    </main>
-
-    <footer class="site-footer">
-
-    <h3>Información de Contacto</h3>
-    <div class="redes-sociales">
-
-        <a href="https://wa.me/573001234567" target="_blank">
-            <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WhatsApp">
-            <span>WhatsApp</span>
-        </a>
-
-        <a href="https://www.facebook.com/" target="_blank">
-            <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook">
-            <span>Facebook</span>
-        </a>
-
-        <a href="https://www.instagram.com/" target="_blank">
-            <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" alt="Instagram">
-            <span>Instagram</span>
-        </a>
-
+        <!-- Resumen -->
+        <aside class="tarjeta resumen-carrito resumen-sticky">
+          <h2 class="section-title" style="font-size:1.15rem;">
+            <span class="material-symbols-outlined">shopping_cart</span>
+            Resumen
+          </h2>
+          <ul id="items-carrito"></ul>
+          <p id="total-carrito" class="total-final"></p>
+          <a href="menu-negocio.html" class="boton secundario bloque" style="margin-top:1rem;">Agregar más productos</a>
+        </aside>
+      </div>
     </div>
 
-    <hr>
+    <!-- Pantalla de éxito -->
+    <div id="vista-exito" class="tarjeta pago-exito" hidden>
+      <div class="check-circle">
+        <span class="material-symbols-outlined">check</span>
+      </div>
+      <h2 style="font-size:1.5rem; margin-bottom:0.5rem;">¡Pedido confirmado!</h2>
+      <p id="exito-detalle" style="color:var(--gris-500); margin-bottom:1.5rem;"></p>
+      <div class="botones centrado">
+        <a href="pedidos.html" class="boton principal">Ver mis pedidos</a>
+        <a href="menu-negocio.html" class="boton secundario">Seguir comprando</a>
+      </div>
+    </div>
+  </main>
 
-    <p>© 2026 AgroQuímicos La Cordialidad / Todos los derechos reservados.</p>
+  <nav class="bottom-nav">
+    <a href="index.html"><span class="material-symbols-outlined">home</span>Inicio</a>
+    <a href="menu-negocio.html"><span class="material-symbols-outlined">storefront</span>Catálogo</a>
+    <a href="checkout.html" class="activo"><span class="material-symbols-outlined">shopping_cart</span>Carrito</a>
+    <a href="pedidos.html"><span class="material-symbols-outlined">inventory_2</span>Pedidos</a>
+  </nav>
 
-    <p>Somos una empresa dedicada a la venta de productos químicos y veterinarios para el cuidado.</p>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>© 2026 AgroQuímicos La Cordialidad</p>
+    </div>
+  </footer>
 
-</footer>
-    <script src="public/carrito.js"></script>
-    <script src="public/checkout.js"></script>
+  <script src="public/carrito.js"></script>
+  <script>
+    // Tema
+    (function(){
+      if (localStorage.getItem("tema") === "oscuro") document.documentElement.classList.add("tema-oscuro");
+      document.getElementById("btn-tema")?.addEventListener("click", () => {
+        document.documentElement.classList.toggle("tema-oscuro");
+        localStorage.setItem("tema", document.documentElement.classList.contains("tema-oscuro") ? "oscuro" : "claro");
+      });
+    })();
+
+    // Pago + checkout
+    (function () {
+      const form = document.getElementById("form-pedido");
+      const mensaje = document.getElementById("mensaje-pedido");
+      const btnPagar = document.getElementById("btn-confirmar-pago");
+      const metodos = document.querySelectorAll(".pago-metodo");
+      const camposTarjeta = document.getElementById("campos-tarjeta");
+      let metodo = "efectivo";
+
+      function pintar() {
+        Carrito.pintar(pintar);
+      }
+
+      metodos.forEach(btn => {
+        btn.addEventListener("click", () => {
+          metodos.forEach(b => b.classList.remove("seleccionado"));
+          btn.classList.add("seleccionado");
+          metodo = btn.dataset.metodo;
+          camposTarjeta.classList.toggle("visible", metodo === "tarjeta");
+        });
+      });
+
+      btnPagar.addEventListener("click", async () => {
+        mensaje.textContent = "";
+
+        if (Carrito.cantidad() === 0) {
+          mensaje.textContent = "Agrega al menos un producto antes de pagar.";
+          return;
+        }
+
+        if (!form.direccion.value.trim() || !form.telefono.value.trim()) {
+          mensaje.textContent = "Completa la dirección y el teléfono.";
+          form.direccion.focus();
+          return;
+        }
+
+        if (metodo === "tarjeta") {
+          const num = document.getElementById("num-tarjeta").value.replace(/\s/g, "");
+          if (num.length < 13) {
+            mensaje.textContent = "Ingresa un número de tarjeta válido (simulado).";
+            return;
+          }
+        }
+
+        btnPagar.disabled = true;
+        btnPagar.innerHTML = '<span class="material-symbols-outlined">hourglass_top</span> Procesando...';
+
+        // Simular delay de pasarela
+        await new Promise(r => setTimeout(r, 1200));
+
+        try {
+          const respuesta = await fetch("/api/pedidos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              direccion: form.direccion.value,
+              telefono: form.telefono.value,
+              notas: form.notas.value,
+              productos: Carrito.leer(),
+              metodo_pago: metodo
+            }),
+          });
+
+          if (respuesta.status === 401) {
+            mensaje.innerHTML = 'Debes <a href="login.html"><u>iniciar sesión</u></a> para enviar el pedido.';
+            btnPagar.disabled = false;
+            btnPagar.innerHTML = '<span class="material-symbols-outlined">lock</span> Confirmar y pagar';
+            return;
+          }
+
+          const datos = await respuesta.json().catch(() => ({}));
+          if (!respuesta.ok) {
+            mensaje.textContent = datos.error || "No se pudo crear el pedido.";
+            btnPagar.disabled = false;
+            btnPagar.innerHTML = '<span class="material-symbols-outlined">lock</span> Confirmar y pagar';
+            return;
+          }
+
+          const total = Carrito.formatear(Carrito.total());
+          Carrito.vaciar();
+
+          document.getElementById("vista-checkout").hidden = true;
+          const exito = document.getElementById("vista-exito");
+          exito.hidden = false;
+          document.getElementById("exito-detalle").textContent =
+            `Pago con ${metodo} · Total ${total}. Te avisaremos cuando salga el domicilio.`;
+        } catch (_) {
+          // Sin servidor: simular éxito local
+          const total = Carrito.formatear(Carrito.total());
+          Carrito.vaciar();
+          document.getElementById("vista-checkout").hidden = true;
+          document.getElementById("vista-exito").hidden = false;
+          document.getElementById("exito-detalle").textContent =
+            `Pago simulado con ${metodo} · Total ${total}. (Modo demo sin servidor)`;
+        }
+      });
+
+      window.addEventListener("pageshow", pintar);
+      pintar();
+    })();
+  </script>
 </body>
 </html>

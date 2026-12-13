@@ -1,28 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión · AgroQuímicos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-    <div id="barra-usuario">
-  <span id="saludo-login">Invitado</span>
-  <button id="btn-salir-login" type="button">Cerrar sesión</button>
-</div>
+<body class="auth-page">
+  <div class="auth-card">
+    <div class="logo-auth">
+      <img src="img/Logo.jpg" alt="Logo">
+      <h1>Bienvenido de nuevo</h1>
+      <p class="subtitle">Inicia sesión para continuar con tu compra</p>
+    </div>
 
-<form id="form-acceso-login">
-  <input id="correo-login" type="email" placeholder="Correo" required />
-  <input id="clave-login" type="password" placeholder="Contraseña" required />
-  <button type="submit">Entrar</button>
-</form>
-<p>¿No tienes cuenta? <a href="registro.html">Regístrate aquí</a> · <a href="index.html">Inicio</a></p>
+    <div id="barra-usuario" style="display:none; text-align:center; margin-bottom:1rem;">
+      <span id="saludo-login" class="saludo-usuario">Invitado</span>
+      <button id="btn-salir-login" type="button" class="boton cancelar chico" style="margin-top:0.5rem;">Cerrar sesión</button>
+    </div>
 
-<!-- Sección exclusiva para rol admin -->
-<section id="panel-inventario-login" data-rol="admin">
-  <h2>Inventario de agroquimicos</h2>
-  <p>Aquí se agregan o editan productos.</p>
-</section>
-    <script src="login.js"></script>
+    <form id="form-acceso-login">
+      <div class="campo">
+        <label for="correo-login">Correo electrónico</label>
+        <input id="correo-login" type="email" placeholder="tu@correo.com" required autocomplete="email">
+      </div>
+      <div class="campo">
+        <label for="clave-login">Contraseña</label>
+        <input id="clave-login" type="password" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="boton principal bloque grande">Entrar</button>
+    </form>
+
+    <div class="auth-links">
+      ¿No tienes cuenta? <a href="registro.html">Regístrate aquí</a><br>
+      <a href="index.html" style="margin-top:0.5rem; display:inline-block;">← Volver al inicio</a>
+    </div>
+
+    <!-- Panel admin (oculto por defecto) -->
+    <section id="panel-inventario-login" data-rol="admin" style="display:none; margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid var(--gris-200);">
+      <h2 style="font-size:1.1rem; text-align:center;">Panel de administración</h2>
+      <p style="text-align:center; color:var(--gris-500); font-size:0.9rem;">Gestiona el inventario de productos.</p>
+      <a href="admin-productos.html" class="boton principal bloque" style="margin-top:0.75rem;">Ir al panel de productos</a>
+    </section>
+  </div>
+
+  <script src="login.js"></script>
 </body>
 </html>

@@ -1,70 +1,99 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administrar Productos · AgroQuímicos</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrar Productos · AgroQuímicos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header class="site-header">
-        <h1 id="titulo">Administración de Productos</h1>
-        <p>Gestión de productos por negocio (solo administradores)</p>
-        <div class="botones centrado">
-            <a href="index.html" class="boton secundario chico">Volver al inicio</a>
-            <a href="menu-negocio.html" class="boton principal chico">Ver menú</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="logo">
+        <img src="img/Logo.jpg" alt="Logo">
+        Agro<span>Químicos</span>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" class="boton secundario chico" id="btn-tema" title="Cambiar tema">
+          <span class="material-symbols-outlined">dark_mode</span>
+        </button>
+        <a href="menu-negocio.html" class="boton secundario chico">Ver catálogo</a>
+        <a href="index.html" class="boton principal chico">Inicio</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" style="padding: 1.5rem 1.25rem;">
+    <h1 id="titulo" style="font-size: 1.5rem;">Administración de productos</h1>
+    <p>Gestiona el inventario (solo administradores)</p>
+  </section>
+
+  <main id="vista-admin" style="display:none;">
+    <div class="tarjeta">
+      <p id="estado" style="color:var(--gris-500); margin-bottom:1rem;"></p>
+
+      <h2 class="section-title" style="font-size:1.15rem; margin-bottom:1rem;">
+        <span class="material-symbols-outlined">add_circle</span>
+        Agregar / editar producto
+      </h2>
+
+      <form id="formulario">
+        <!-- app.js insertará aquí los campos del esquema (nombre, precio, descripción, imagen...) -->
+        <div class="acciones" style="margin-top:1.25rem;">
+          <button type="submit" class="boton principal">
+            <span class="material-symbols-outlined">save</span> Guardar producto
+          </button>
         </div>
-    </header>
+        <p id="error-general" class="mensaje-error"></p>
+      </form>
 
-    <main id="vista-admin">
-        <p id="estado"></p>
+      <hr style="border:none; border-top:1px solid var(--gris-200); margin:2rem 0 1.25rem;">
 
-        <form id="formulario">
-            <!-- app.js insertará aquí los campos del esquema -->
+      <p id="contador" style="font-weight:600; color:var(--verde-700);"></p>
+      <div id="contenedor" style="overflow-x:auto;"></div>
+    </div>
+  </main>
 
-            <!-- Botón Guardar abajo -->
-            <div class="acciones">
-                <button type="submit" class="boton principal">Guardar</button>
-            </div>
-            <p id="error-general" class="mensaje-error"></p>
-        </form>
+  <script>
+    // Tema oscuro
+    (function(){
+      const btn = document.getElementById("btn-tema");
+      const saved = localStorage.getItem("tema") || "claro";
+      if (saved === "oscuro") document.documentElement.classList.add("tema-oscuro");
+      btn?.addEventListener("click", () => {
+        document.documentElement.classList.toggle("tema-oscuro");
+        localStorage.setItem("tema", document.documentElement.classList.contains("tema-oscuro") ? "oscuro" : "claro");
+      });
+    })();
 
-        <p id="contador"></p>
-        <div id="contenedor"></div>
-    </main>
-
-    <script>
-        (async function verificarAccesoAdmin() {
-            const vista = document.getElementById("vista-admin");
-            vista.style.display = "none";
-
-            try {
-                const res = await fetch("/api/auth/perfil");
-                if (!res.ok) {
-                    window.location.href = "login.html";
-                    return;
-                }
-                const data = await res.json();
-                if (!data.usuario || data.usuario.rol !== "admin") {
-                    window.location.href = "index.html";
-                    return;
-                }
-
-                vista.style.display = "block";
-
-                // Si tu app.js está en la raíz usa "app.js"; si está en public/, cambia a "public/app.js"
-                const rutaApp = "public/app.js";
-                const script = document.createElement("script");
-                script.src = rutaApp;
-                script.onerror = () => {
-                    document.getElementById("error-general").textContent =
-                        "No se encontró app.js. Revisa si está en la raíz o en public/app.js.";
-                };
-                document.body.appendChild(script);
-            } catch (_) {
-                window.location.href = "login.html";
-            }
-        })();
-    </script>
+    (async function verificarAccesoAdmin() {
+      const vista = document.getElementById("vista-admin");
+      try {
+        const res = await fetch("/api/auth/perfil");
+        if (!res.ok) {
+          window.location.href = "login.html";
+          return;
+        }
+        const data = await res.json();
+        if (!data.usuario || data.usuario.rol !== "admin") {
+          window.location.href = "index.html";
+          return;
+        }
+        vista.style.display = "block";
+        const script = document.createElement("script");
+        script.src = "public/app.js";
+        script.onerror = () => {
+          document.getElementById("error-general").textContent = "No se encontró public/app.js.";
+        };
+        document.body.appendChild(script);
+      } catch (_) {
+        window.location.href = "login.html";
+      }
+    })();
+  </script>
 </body>
 </html>

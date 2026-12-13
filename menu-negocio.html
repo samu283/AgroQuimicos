@@ -1,334 +1,263 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Menu Del Negocio</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,arrow_back,arrow_forward,arrow_upward,close,inventory_2,local_shipping,search,send,shopping_cart,visibility" />
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Catálogo · AgroQuímicos La Cordialidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header class="site-header">
-        <h1>Agroquimicos la Cordialidad</h1>
-        <p>Menú del negocio</p>
-    </header>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="logo">
+        <img src="img/Logo.jpg" alt="Logo">
+        Agro<span>Químicos</span>
+      </a>
 
-    <main>
-        <div class="menu-toolbar">
-            <p class="estado-negocio">Abierto</p>
+      <div class="topbar-search">
+        <span class="search-icon material-symbols-outlined">search</span>
+        <input id="buscador-productos" type="search" placeholder="Buscar producto..." aria-label="Buscar producto" autocomplete="off">
+      </div>
 
-            <form class="search-form" role="search">
-                <div class="search">
-                    <span class="search-icon material-symbols-outlined" aria-hidden="true">search</span>
-                    <input id="buscador-productos" class="search-input" type="search" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off">
-                </div>
-            </form>
+      <div class="topbar-actions">
+        <button type="button" class="boton secundario chico" id="btn-tema" title="Cambiar tema">
+          <span class="material-symbols-outlined">dark_mode</span>
+        </button>
+        <button type="button" id="btn-abrir-carrito" class="btn-carrito">
+          <span class="material-symbols-outlined">shopping_cart</span>
+          Carrito
+          <span class="badge" id="contador-carrito">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-            <a href="checkout.html" class="boton secundario chico carrito"><span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span> Ver carrito (<span id="contador-carrito">0</span>)</a>
+  <section class="hero" style="padding: 1.5rem 1.25rem;">
+    <h1 style="font-size: 1.5rem;">Catálogo de productos</h1>
+    <p>Elige lo que necesitas y agrégalo al carrito</p>
+  </section>
+
+  <main>
+    <div class="menu-toolbar">
+      <p class="estado-negocio">Abierto ahora</p>
+      <a href="checkout.html" class="boton secundario chico">
+        <span class="material-symbols-outlined">local_shipping</span> Ir a pagar
+      </a>
+    </div>
+
+    <!-- Filtros por categoría -->
+    <div class="filtros-categoria" id="filtros-categoria">
+      <button type="button" class="filtro-chip activo" data-cat="todos">Todos</button>
+      <button type="button" class="filtro-chip" data-cat="hogar">Hogar</button>
+      <button type="button" class="filtro-chip" data-cat="veterinario">Veterinario</button>
+      <button type="button" class="filtro-chip" data-cat="quimicos">Químicos</button>
+      <button type="button" class="filtro-chip" data-cat="naturales">Naturales</button>
+    </div>
+
+    <ul class="menu-productos" id="lista-productos">
+      <li data-nombre="Velas" data-precio="1200" data-cat="hogar" data-descripcion="Velas aromáticas de alta calidad.">
+        <img class="producto-img" src="img/productos/velas.jpg" alt="Velas">
+        <div class="producto-info">
+          <h2>Velas</h2>
+          <span class="precio">$1.200</span>
+          <div class="botones">
+            <button type="button" class="boton principal chico btn-agregar">Agregar</button>
+            <button type="button" class="boton secundario chico btn-detalle"><span class="material-symbols-outlined">visibility</span></button>
+          </div>
         </div>
-
-        <ul class="menu-productos">
-            <li>
-                <img class="producto-img" src="img/productos/velas.jpg" alt="Velas">
-                <div class="producto-info">
-                    <h2>Velas</h2>
-                    <span class="precio">Precio: $1.200</span>
-                    <div class="botones">
-                        <button type="button" class="boton principal chico">Agregar al carrito</button>
-                        <button type="button" class="boton secundario chico"><span class="material-symbols-outlined" aria-hidden="true">visibility</span> Ver detalle</button>
-                    </div>
-                </div>
-            </li>
-
-            <li>
-                <img class="producto-img" src="img/productos/perfumes.jpg" alt="Perfumes">
-                <div class="producto-info">
-                    <h2>Perfumes</h2>
-                    <span class="precio">Precio: $10.000</span>
-                    <div class="botones">
-                        <button type="button" class="boton principal chico">Agregar al carrito</button>
-                        <button type="button" class="boton secundario chico"><span class="material-symbols-outlined" aria-hidden="true">visibility</span> Ver detalle</button>
-                    </div>
-                </div>
-            </li>
-
-            <li>
-                <img class="producto-img" src="img/productos/nexgard.jpg" alt="Nexgard">
-                <div class="producto-info">
-                    <h2>Nexgard</h2>
-                    <span class="precio">Precio: $53.000</span>
-                    <div class="botones">
-                        <button type="button" class="boton principal chico">Agregar al carrito</button>
-                        <button type="button" class="boton secundario chico"><span class="material-symbols-outlined" aria-hidden="true">visibility</span> Ver detalle</button>
-                    </div>
-                </div>
-            </li>
-
-            <li>
-                <img class="producto-img" src="img/productos/aceite-de-coco.jpg" alt="Aceite de coco">
-                <div class="producto-info">
-                    <h2>Aceite de coco</h2>
-                    <span class="precio">Precio: $14.000</span>
-                    <div class="botones">
-                        <button type="button" class="boton principal chico">Agregar al carrito</button>
-                        <button type="button" class="boton secundario chico"><span class="material-symbols-outlined" aria-hidden="true">visibility</span> Ver detalle</button>
-                    </div>
-                </div>
-            </li>
-
-            <li>
-                <img class="producto-img" src="img/productos/flor-de-jamaica.jpg" alt="Flor de jamaica">
-                <div class="producto-info">
-                    <h2>Flor de jamaica</h2>
-                    <span class="precio">Precio: $10.000</span>
-                    <div class="botones">
-                        <button type="button" class="boton principal chico">Agregar al carrito</button>
-                        <button type="button" class="boton secundario chico"><span class="material-symbols-outlined" aria-hidden="true">visibility</span> Ver detalle</button>
-                    </div>
-                </div>
-            </li>
-
-            <li>
-                <img class="producto-img" src="img/productos/manzanilla.jpg" alt="Manzanilla">
-                <div class="producto-info">
-                    <h2>Manzanilla</h2>
-                    <span class="precio">Precio: $10.000</span>
-                    <div class="botones">
-                        <button type="button" class="boton principal chico">Agregar al carrito</button>
-                        <button type="button" class="boton secundario chico"><span class="material-symbols-outlined" aria-hidden="true">visibility</span> Ver detalle</button>
-                    </div>
-                </div>
-            </li>
-
-            <li>
-                <img class="producto-img" src="img/productos/bicarbonato.jpg" alt="Bicarbonato">
-                <div class="producto-info">
-                    <h2>Bicarbonato</h2>
-                    <span class="precio">Precio: $3.500</span>
-                    <div class="botones">
-                        <button type="button" class="boton principal chico">Agregar al carrito</button>
-                        <button type="button" class="boton secundario chico"><span class="material-symbols-outlined" aria-hidden="true">visibility</span> Ver detalle</button>
-                    </div>
-                </div>
-            </li>
-
-            <li>
-                <img class="producto-img" src="img/productos/acido-nitrico.jpg" alt="Acido nitrico">
-                <div class="producto-info">
-                    <h2>Acido nitrico</h2>
-                    <span class="precio">Precio: $5.000</span>
-                    <div class="botones">
-                        <button type="button" class="boton principal chico">Agregar al carrito</button>
-                        <button type="button" class="boton secundario chico"><span class="material-symbols-outlined" aria-hidden="true">visibility</span> Ver detalle</button>
-                    </div>
-                </div>
-            </li>
-
-            <li>
-                <img class="producto-img" src="img/productos/amoniaco.jpg" alt="Amoniaco">
-                <div class="producto-info">
-                    <h2>Amoniaco</h2>
-                    <span class="precio">Precio: $6.000</span>
-                    <div class="botones">
-                        <button type="button" class="boton principal chico">Agregar al carrito</button>
-                        <button type="button" class="boton secundario chico"><span class="material-symbols-outlined" aria-hidden="true">visibility</span> Ver detalle</button>
-                    </div>
-                </div>
-            </li>
-        </ul>
-        <p id="sin-resultados-busqueda" role="status" hidden>No encontramos productos que coincidan con tu búsqueda.</p>
-
-        <div class="botones derecha aparte">
-            <a href="#" class="boton secundario redondo" aria-label="Volver arriba"><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></a>
-            <a href="checkout.html" class="boton principal">Ir a pagar <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+      </li>
+      <li data-nombre="Perfumes" data-precio="10000" data-cat="hogar" data-descripcion="Fragancias selectas para el hogar.">
+        <img class="producto-img" src="img/productos/perfumes.jpg" alt="Perfumes">
+        <div class="producto-info">
+          <h2>Perfumes</h2>
+          <span class="precio">$10.000</span>
+          <div class="botones">
+            <button type="button" class="boton principal chico btn-agregar">Agregar</button>
+            <button type="button" class="boton secundario chico btn-detalle"><span class="material-symbols-outlined">visibility</span></button>
+          </div>
         </div>
-    </main>
-
-    <footer class="site-footer">
-        <h3>Información de Contacto</h3>
-        <div class="redes-sociales">
-            <a href="https://wa.me/573001234567" target="_blank">
-                <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WhatsApp">
-                <span>WhatsApp</span>
-            </a>
-
-            <a href="https://www.facebook.com/" target="_blank">
-                <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook">
-                <span>Facebook</span>
-            </a>
-
-            <a href="https://www.instagram.com/" target="_blank">
-                <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" alt="Instagram">
-                <span>Instagram</span>
-            </a>
+      </li>
+      <li data-nombre="Nexgard" data-precio="53000" data-cat="veterinario" data-descripcion="Antiparasitario para mascotas. Protección efectiva.">
+        <img class="producto-img" src="img/productos/nexgard.jpg" alt="Nexgard">
+        <div class="producto-info">
+          <h2>Nexgard</h2>
+          <span class="precio">$53.000</span>
+          <div class="botones">
+            <button type="button" class="boton principal chico btn-agregar">Agregar</button>
+            <button type="button" class="boton secundario chico btn-detalle"><span class="material-symbols-outlined">visibility</span></button>
+          </div>
         </div>
-
-        <hr>
-
-        <p>© 2026 AgroQuímicos La Cordialidad / Todos los derechos reservados.</p>
-        <p>Somos una empresa dedicada a la venta de productos químicos y veterinarios para el cuidado.</p>
-    </footer>
-
-    <dialog id="ventana-carrito" class="detalle resumen-carrito" aria-labelledby="carrito-titulo">
-        <h2 id="carrito-titulo">Tu carrito</h2>
-        <ul id="items-carrito"></ul>
-        <p id="total-carrito" class="precio"></p>
-        <div class="botones centrado">
-            <a id="carrito-pagar" href="checkout.html" class="boton principal">Ir a pagar</a>
-            <button type="button" id="carrito-cerrar" class="boton secundario">Cerrar</button>
+      </li>
+      <li data-nombre="Aceite de coco" data-precio="14000" data-cat="naturales" data-descripcion="Aceite de coco natural, usos múltiples.">
+        <img class="producto-img" src="img/productos/aceite-de-coco.jpg" alt="Aceite de coco">
+        <div class="producto-info">
+          <h2>Aceite de coco</h2>
+          <span class="precio">$14.000</span>
+          <div class="botones">
+            <button type="button" class="boton principal chico btn-agregar">Agregar</button>
+            <button type="button" class="boton secundario chico btn-detalle"><span class="material-symbols-outlined">visibility</span></button>
+          </div>
         </div>
-    </dialog>
-
-    <dialog id="detalle-producto" class="detalle" aria-labelledby="detalle-nombre">
-        <img id="detalle-imagen" src="img/Logo.jpg" alt="">
-        <h2 id="detalle-nombre"></h2>
-        <p id="detalle-precio" class="precio"></p>
-        <p id="detalle-descripcion"></p>
-        <div class="botones centrado">
-            <button type="button" id="detalle-agregar" class="boton principal">Agregar al carrito</button>
-            <button type="button" id="detalle-cerrar" class="boton secundario">Cerrar</button>
+      </li>
+      <li data-nombre="Flor de jamaica" data-precio="10000" data-cat="naturales" data-descripcion="Flor de jamaica seca, ideal para infusiones.">
+        <img class="producto-img" src="img/productos/flor-de-jamaica.jpg" alt="Flor de jamaica">
+        <div class="producto-info">
+          <h2>Flor de jamaica</h2>
+          <span class="precio">$10.000</span>
+          <div class="botones">
+            <button type="button" class="boton principal chico btn-agregar">Agregar</button>
+            <button type="button" class="boton secundario chico btn-detalle"><span class="material-symbols-outlined">visibility</span></button>
+          </div>
         </div>
-    </dialog>
+      </li>
+      <li data-nombre="Manzanilla" data-precio="10000" data-cat="naturales" data-descripcion="Manzanilla natural para infusiones relajantes.">
+        <img class="producto-img" src="img/productos/manzanilla.jpg" alt="Manzanilla">
+        <div class="producto-info">
+          <h2>Manzanilla</h2>
+          <span class="precio">$10.000</span>
+          <div class="botones">
+            <button type="button" class="boton principal chico btn-agregar">Agregar</button>
+            <button type="button" class="boton secundario chico btn-detalle"><span class="material-symbols-outlined">visibility</span></button>
+          </div>
+        </div>
+      </li>
+      <li data-nombre="Bicarbonato" data-precio="3500" data-cat="hogar" data-descripcion="Bicarbonato de sodio de uso doméstico.">
+        <img class="producto-img" src="img/productos/bicarbonato.jpg" alt="Bicarbonato">
+        <div class="producto-info">
+          <h2>Bicarbonato</h2>
+          <span class="precio">$3.500</span>
+          <div class="botones">
+            <button type="button" class="boton principal chico btn-agregar">Agregar</button>
+            <button type="button" class="boton secundario chico btn-detalle"><span class="material-symbols-outlined">visibility</span></button>
+          </div>
+        </div>
+      </li>
+      <li data-nombre="Acido nitrico" data-precio="25000" data-cat="quimicos" data-descripcion="Ácido nítrico de grado industrial. Manejo cuidadoso.">
+        <img class="producto-img" src="img/productos/acido-nitrico.jpg" alt="Ácido nítrico">
+        <div class="producto-info">
+          <h2>Ácido nítrico</h2>
+          <span class="precio">$25.000</span>
+          <div class="botones">
+            <button type="button" class="boton principal chico btn-agregar">Agregar</button>
+            <button type="button" class="boton secundario chico btn-detalle"><span class="material-symbols-outlined">visibility</span></button>
+          </div>
+        </div>
+      </li>
+      <li data-nombre="Amoniaco" data-precio="8000" data-cat="quimicos" data-descripcion="Amoníaco de uso industrial y limpieza.">
+        <img class="producto-img" src="img/productos/amoniaco.jpg" alt="Amoníaco">
+        <div class="producto-info">
+          <h2>Amoníaco</h2>
+          <span class="precio">$8.000</span>
+          <div class="botones">
+            <button type="button" class="boton principal chico btn-agregar">Agregar</button>
+            <button type="button" class="boton secundario chico btn-detalle"><span class="material-symbols-outlined">visibility</span></button>
+          </div>
+        </div>
+      </li>
+    </ul>
 
-    <p id="aviso-carrito" class="aviso" role="status"></p>
+    <p id="sin-resultados-busqueda" class="empty-state" hidden>
+      <span class="material-symbols-outlined">search_off</span><br>
+      No encontramos productos con ese filtro.
+    </p>
+  </main>
 
-    <script src="public/carrito.js"></script>
-    <script src="public/menu-carrito.js"></script>
-    <script src="public/menu-detalle.js"></script>
-    <script src="public/menu-ver-carrito.js"></script>
-    <script>
-        (async function inicializarMenu() {
-            const lista = document.querySelector(".menu-productos");
-            const inputBusqueda = document.getElementById("buscador-productos");
-            const formBusqueda = document.querySelector(".search-form");
-            const mensajeSinResultados = document.getElementById("sin-resultados-busqueda");
+  <!-- Bottom nav móvil -->
+  <nav class="bottom-nav">
+    <a href="index.html"><span class="material-symbols-outlined">home</span>Inicio</a>
+    <a href="menu-negocio.html" class="activo"><span class="material-symbols-outlined">storefront</span>Catálogo</a>
+    <a href="checkout.html"><span class="material-symbols-outlined">shopping_cart</span>Carrito</a>
+    <a href="pedidos.html"><span class="material-symbols-outlined">inventory_2</span>Pedidos</a>
+  </nav>
 
-            if (!lista) return;
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <h3>Información de Contacto</h3>
+      <div class="redes-sociales">
+        <a href="https://wa.me/573001234567" target="_blank" rel="noopener"><img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WhatsApp"><span>WhatsApp</span></a>
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener"><img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook"><span>Facebook</span></a>
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener"><img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" alt="Instagram"><span>Instagram</span></a>
+      </div>
+      <hr>
+      <p>© 2026 AgroQuímicos La Cordialidad</p>
+    </div>
+  </footer>
 
-            function normalizarTexto(texto) {
-                return texto
-                    .toLowerCase()
-                    .normalize("NFD")
-                    .replace(/[\u0300-\u036f]/g, "");
-            }
+  <dialog id="ventana-carrito" class="detalle">
+    <h2 id="carrito-titulo" style="margin-bottom:1rem;">Tu carrito</h2>
+    <ul id="items-carrito"></ul>
+    <p id="total-carrito" class="precio" style="margin:1rem 0;"></p>
+    <div class="botones centrado">
+      <a id="carrito-pagar" href="checkout.html" class="boton principal">Ir a pagar</a>
+      <button type="button" id="carrito-cerrar" class="boton secundario">Cerrar</button>
+    </div>
+  </dialog>
 
-            function filtrarProductos() {
-                const termino = normalizarTexto(inputBusqueda.value.trim());
-                let productosVisibles = 0;
+  <dialog id="detalle-producto" class="detalle">
+    <img id="detalle-imagen" src="img/Logo.jpg" alt="">
+    <h2 id="detalle-nombre"></h2>
+    <p id="detalle-precio" class="precio"></p>
+    <p id="detalle-descripcion" style="color:var(--gris-500); margin:0.75rem 0 1.25rem;"></p>
+    <div class="botones centrado">
+      <button type="button" id="detalle-agregar" class="boton principal">Agregar al carrito</button>
+      <button type="button" id="detalle-cerrar" class="boton secundario">Cerrar</button>
+    </div>
+  </dialog>
 
-                lista.querySelectorAll("li").forEach((item) => {
-                    const titulo = item.querySelector("h2")?.textContent || "";
-                    const coincide = normalizarTexto(titulo).includes(termino);
-                    item.style.display = coincide ? "" : "none";
-                    if (coincide) productosVisibles += 1;
-                });
+  <p id="aviso-carrito" class="aviso" role="status"></p>
 
-                mensajeSinResultados.hidden = productosVisibles > 0;
-            }
+  <script src="public/carrito.js"></script>
+  <script src="public/menu-carrito.js"></script>
+  <script>
+    // Tema
+    (function(){
+      const btn = document.getElementById("btn-tema");
+      if (localStorage.getItem("tema") === "oscuro") document.documentElement.classList.add("tema-oscuro");
+      btn?.addEventListener("click", () => {
+        document.documentElement.classList.toggle("tema-oscuro");
+        localStorage.setItem("tema", document.documentElement.classList.contains("tema-oscuro") ? "oscuro" : "claro");
+      });
+    })();
 
-            if (inputBusqueda) {
-                inputBusqueda.value = new URLSearchParams(window.location.search).get("q") || "";
-            }
+    // Filtros categoría
+    (function(){
+      const chips = document.querySelectorAll(".filtro-chip");
+      const lista = document.getElementById("lista-productos");
+      const sinRes = document.getElementById("sin-resultados-busqueda");
+      let catActiva = "todos";
 
-            function formatearPrecio(valor) {
-                const numero = Number(valor);
-                if (Number.isNaN(numero)) return valor;
-                return "$" + numero.toLocaleString("es-CO");
-            }
+      function filtrar() {
+        const termino = (document.getElementById("buscador-productos")?.value || "").toLowerCase()
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        let n = 0;
+        lista?.querySelectorAll("li").forEach(li => {
+          const cat = li.dataset.cat || "";
+          const nombre = (li.dataset.nombre || li.querySelector("h2")?.textContent || "").toLowerCase()
+            .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          const okCat = catActiva === "todos" || cat === catActiva;
+          const okBusq = !termino || nombre.includes(termino);
+          const show = okCat && okBusq;
+          li.style.display = show ? "" : "none";
+          if (show) n++;
+        });
+        if (sinRes) sinRes.hidden = n > 0;
+      }
 
-            function resolverImagenProducto(prod) {
-                if (prod.imagen) return prod.imagen;
-                const slug = (prod.nombre || "")
-                    .trim()
-                    .toLowerCase()
-                    .normalize("NFD")
-                    .replace(/[\u0300-\u036f]/g, "")
-                    .replace(/[^a-z0-9]+/g, "-")
-                    .replace(/^-|-$/g, "");
-                return slug ? `img/productos/${slug}.jpg` : "img/Logo.jpg";
-            }
+      chips.forEach(chip => {
+        chip.addEventListener("click", () => {
+          chips.forEach(c => c.classList.remove("activo"));
+          chip.classList.add("activo");
+          catActiva = chip.dataset.cat;
+          filtrar();
+        });
+      });
 
-            // Cargar productos guardados en MySQL
-            try {
-                const res = await fetch("/api/registros");
-                if (res.ok) {
-                    const productos = await res.json();
-
-                    const existentes = new Set(
-                        Array.from(lista.querySelectorAll("li h2")).map((h2) =>
-                            h2.textContent.trim().toLowerCase()
-                        )
-                    );
-
-                    productos.forEach((prod) => {
-                        const nombre = (prod.nombre || "").trim();
-                        if (!nombre) return;
-
-                        // Producto que ya está en la página: solo le guardamos la descripción.
-                        if (existentes.has(nombre.toLowerCase())) {
-                            const yaExiste = Array.from(lista.querySelectorAll("li")).find(
-                                (item) => item.querySelector("h2").textContent.trim().toLowerCase() === nombre.toLowerCase()
-                            );
-                            if (yaExiste) yaExiste.dataset.descripcion = prod.descripcion || "";
-                            return;
-                        }
-
-                        const li = document.createElement("li");
-                        li.dataset.descripcion = prod.descripcion || "";
-
-                        const img = document.createElement("img");
-                        img.className = "producto-img";
-                        img.src = resolverImagenProducto(prod);
-                        img.alt = nombre;
-                        img.onerror = function () {
-                            this.onerror = null;
-                            this.src = "img/Logo.jpg";
-                        };
-
-                        const info = document.createElement("div");
-                        info.className = "producto-info";
-
-                        const h2 = document.createElement("h2");
-                        h2.textContent = nombre;
-
-                        const spanPrecio = document.createElement("span");
-                        spanPrecio.className = "precio";
-                        spanPrecio.textContent = "Precio: " + formatearPrecio(prod.precio);
-
-                        const botones = document.createElement("div");
-                        botones.className = "botones";
-
-                        const btnCarrito = document.createElement("button");
-                        btnCarrito.type = "button";
-                        btnCarrito.className = "boton principal chico";
-                        btnCarrito.textContent = "Agregar al carrito";
-
-                        const btnDetalle = document.createElement("button");
-                        btnDetalle.type = "button";
-                        btnDetalle.className = "boton secundario chico";
-                        btnDetalle.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">visibility</span> Ver detalle';
-
-                        botones.append(btnCarrito, btnDetalle);
-                        info.append(h2, spanPrecio, botones);
-                        li.append(img, info);
-                        lista.appendChild(li);
-                    });
-                }
-            } catch (error) {
-                console.error("No se pudieron cargar los productos:", error);
-            }
-
-            // Filtro rápido en el buscador
-            if (formBusqueda) {
-                formBusqueda.addEventListener("submit", (e) => e.preventDefault());
-            }
-
-            if (inputBusqueda) {
-                inputBusqueda.addEventListener("input", filtrarProductos);
-            }
-
-            filtrarProductos();
-        })();
-    </script>
+      document.getElementById("buscador-productos")?.addEventListener("input", filtrar);
+    })();
+  </script>
 </body>
 </html>
