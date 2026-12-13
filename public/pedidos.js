@@ -1,67 +1,111 @@
+/**
+ * pedidos.js — Lista y detalle de pedidos del cliente
+ */
 (function () {
-    const cuerpo = document.getElementById("lista-pedidos");
-    const dialogo = document.getElementById("detalle-pedido");
+  const tbody = document.getElementById("lista-pedidos");
+  const dialog = document.getElementById("detalle-pedido");
+  const titulo = document.getElementById("detalle-titulo");
+  const texto = document.getElementById("detalle-texto");
+  const btnCerrar = document.getElementById("detalle-cerrar");
 
-    function crearBoton(texto, clase, alPulsar) {
-        const boton = document.createElement("button");
-        boton.type = "button";
-        boton.className = "boton chico " + clase;
-        boton.textContent = texto;
-        boton.addEventListener("click", alPulsar);
-        return boton;
-    }
+  function formatear(valor) {
+    return "$" + Number(valor).toLocaleString("es-CO");
+  }
 
-    function verDetalle(pedido) {
-        const productos = pedido.productos.map((p) => `${p.cantidad} x ${p.nombre}`).join("\n");
-        document.getElementById("detalle-titulo").textContent = "Pedido " + pedido.id;
-        document.getElementById("detalle-texto").textContent =
-            `${productos}\n\nDirección: ${pedido.direccion}\nTeléfono: ${pedido.telefono}\nNotas: ${pedido.notas || "Sin notas"}`;
-        dialogo.showModal();
-    }
+  function badgeEstado(estado) {
+    const e = (estado || "pendiente").toLowerCase();
+    let clase = "pendiente";
+    if (e.includes("envi") || e.includes("camino")) clase = "enviado";
+    if (e.includes("entreg") || e.includes("complet")) clase = "entregado";
+    return `<span class="badge-estado-pedido ${clase}">${estado || "Pendiente"}</span>`;
+  }
 
-    async function cancelar(id) {
-        if (!confirm("¿Cancelar el pedido " + id + "?")) return;
-        const respuesta = await fetch(`/api/pedidos/${id}/cancelar`, { method: "PATCH" });
-        if (!respuesta.ok) alert("No se pudo cancelar el pedido.");
-        pintar();
-    }
+  async function cargar() {
+    if (!tbody) return;
 
-    function mostrarMensaje(texto) {
-        cuerpo.innerHTML = "";
-        const celda = cuerpo.insertRow().insertCell();
-        celda.colSpan = 5;
-        celda.textContent = texto;
-    }
+    try {
+      const res = await fetch("/api/pedidos");
+      if (res.status === 401) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align:center; padding:2.5rem;">
+              <p style="color:var(--gris-500); margin-bottom:1rem;">Debes iniciar sesión para ver tus pedidos.</p>
+              <a href="login.html" class="boton principal">Iniciar sesión</a>
+            </td>
+          </tr>`;
+        return;
+      }
 
-    async function pintar() {
-        let pedidos;
-        try {
-            const respuesta = await fetch("/api/pedidos");
-            if (respuesta.status === 401) return mostrarMensaje("Inicia sesión para ver tus pedidos.");
-            if (!respuesta.ok) return mostrarMensaje("No se pudieron cargar los pedidos.");
-            pedidos = await respuesta.json();
-        } catch (_) {
-            return mostrarMensaje("No se pudo conectar con el servidor. Ejecuta npm start.");
-        }
-        if (pedidos.length === 0) return mostrarMensaje("Todavía no tienes pedidos.");
-        cuerpo.innerHTML = "";
+      if (!res.ok) throw new Error("Error al cargar");
 
-        pedidos.forEach((pedido) => {
-            const fila = cuerpo.insertRow();
-            [pedido.id, "Agroquimicos la cordialidad", Carrito.formatear(pedido.total), pedido.estado]
-                .forEach((valor) => { fila.insertCell().textContent = valor; });
+      const pedidos = await res.json();
 
-            const botones = document.createElement("div");
-            botones.className = "botones";
-            botones.appendChild(crearBoton("Ver detalle", "secundario", () => verDetalle(pedido)));
-            if (pedido.estado !== "Cancelado") {
-                botones.appendChild(crearBoton("Cancelar", "cancelar", () => cancelar(pedido.id)));
-            }
-            fila.insertCell().appendChild(botones);
+      if (!Array.isArray(pedidos) || pedidos.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <span class="material-symbols-outlined">inventory_2</span>
+                <p>Aún no tienes pedidos.</p>
+                <a href="menu-negocio.html" class="boton principal" style="margin-top:1rem;">Ir al catálogo</a>
+              </div>
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = "";
+      pedidos.forEach((p) => {
+        const tr = document.createElement("tr");
+        const id = p.id || p.pedido_id || "—";
+        const total = p.total != null ? formatear(p.total) : "—";
+        const estado = p.estado || "Pendiente";
+        const negocio = p.negocio || "AgroQuímicos";
+
+        tr.innerHTML = `
+          <td><strong>#${id}</strong></td>
+          <td>${negocio}</td>
+          <td>${total}</td>
+          <td>${badgeEstado(estado)}</td>
+          <td>
+            <button type="button" class="boton secundario chico btn-ver" data-id="${id}">
+              Ver detalle
+            </button>
+          </td>`;
+
+        tr.querySelector(".btn-ver").addEventListener("click", () => {
+          titulo.textContent = `Pedido #${id}`;
+          const productos = p.productos || p.items || [];
+          let detalle = `Estado: ${estado}\n`;
+          if (p.direccion) detalle += `Dirección: ${p.direccion}\n`;
+          if (p.telefono) detalle += `Teléfono: ${p.telefono}\n`;
+          if (p.notas) detalle += `Notas: ${p.notas}\n`;
+          detalle += `\nProductos:\n`;
+          if (Array.isArray(productos) && productos.length) {
+            productos.forEach((it) => {
+              detalle += `• ${it.cantidad || 1} × ${it.nombre} — ${formatear((it.precio || 0) * (it.cantidad || 1))}\n`;
+            });
+          } else {
+            detalle += "—\n";
+          }
+          if (p.total != null) detalle += `\nTotal: ${formatear(p.total)}`;
+          texto.textContent = detalle;
+          dialog.showModal();
         });
-    }
 
-    document.getElementById("detalle-cerrar").addEventListener("click", () => dialogo.close());
-    window.addEventListener("pageshow", pintar);
-    pintar();
+        tbody.appendChild(tr);
+      });
+    } catch (_) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5" style="text-align:center; color:var(--gris-500); padding:2rem;">
+            No se pudo conectar con el servidor. Ejecuta <code>npm start</code>.
+          </td>
+        </tr>`;
+    }
+  }
+
+  if (btnCerrar) btnCerrar.addEventListener("click", () => dialog.close());
+
+  cargar();
 })();
