@@ -29,6 +29,18 @@ const Carrito = (function () {
         guardar(items);
     }
 
+    function quitar(nombre) {
+        guardar(leer().filter((i) => i.nombre !== nombre));
+    }
+
+    function total() {
+        return leer().reduce((suma, i) => suma + i.precio * i.cantidad, 0);
+    }
+
+    function vaciar() {
+        guardar([]);
+    }
+
     function cantidad() {
         return leer().reduce((suma, i) => suma + i.cantidad, 0);
     }
@@ -37,5 +49,30 @@ const Carrito = (function () {
         return "$" + Number(valor).toLocaleString("es-CO");
     }
 
-    return { leer, agregar, cantidad, formatear };
+    function pintar(alQuitar) {
+        const lista = document.getElementById("items-carrito");
+        const items = leer();
+        lista.innerHTML = "";
+
+        items.forEach((item) => {
+            const li = document.createElement("li");
+            const texto = document.createElement("span");
+            texto.textContent = `${item.cantidad} x ${item.nombre}: ${formatear(item.precio * item.cantidad)}`;
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.className = "boton cancelar chico";
+            boton.textContent = "Quitar";
+            boton.addEventListener("click", () => {
+                quitar(item.nombre);
+                alQuitar();
+            });
+            li.append(texto, boton);
+            lista.appendChild(li);
+        });
+
+        document.getElementById("total-carrito").textContent =
+            items.length ? "Total: " + formatear(total()) : "Tu carrito está vacío.";
+    }
+
+    return { leer, agregar, quitar, vaciar, cantidad, total, formatear, pintar };
 })();

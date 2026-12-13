@@ -26,52 +26,19 @@
                         <th>Acciones</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>Agroquimicos la cordialidad</td>
-                        <td>$ 64.200</td>
-                        <td>En preparación</td>
-                        <td>
-                            <div class="botones">
-                                <button type="button" class="boton secundario chico">Ver detalle</button>
-                                <button type="button" class="boton cancelar chico">Cancelar</button>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>2</td>
-                        <td>Agroquimicos la cordialidad</td>
-                        <td>$ 10.000</td>
-                        <td>En preparación</td>
-                        <td>
-                            <div class="botones">
-                                <button type="button" class="boton secundario chico">Ver detalle</button>
-                                <button type="button" class="boton cancelar chico">Cancelar</button>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>3</td>
-                        <td>Agroquimicos la cordialidad</td>
-                        <td>$ 53.000</td>
-                        <td>En preparación</td>
-                        <td>
-                            <div class="botones">
-                                <button type="button" class="boton secundario chico">Ver detalle</button>
-                                <button type="button" class="boton cancelar chico">Cancelar</button>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="lista-pedidos"></tbody>
             </table>
         </div>
 
         <div class="botones aparte">
             <a href="menu-negocio.html" class="boton principal"><span class="material-symbols-outlined" aria-hidden="true">add</span> Hacer otro pedido</a>
         </div>
+
+        <dialog id="detalle-pedido" class="detalle">
+            <h2 id="detalle-titulo"></h2>
+            <p id="detalle-texto" class="texto-pedido"></p>
+            <button type="button" id="detalle-cerrar" class="boton secundario">Cerrar</button>
+        </dialog>
     </main>
 
     <footer class="site-footer">
@@ -103,5 +70,7 @@
     <p>Somos una empresa dedicada a la venta de productos químicos y veterinarios para el cuidado.</p>
 
 </footer>
+    <script src="public/carrito.js"></script>
+    <script src="public/pedidos.js"></script>
 </body>
 </html>

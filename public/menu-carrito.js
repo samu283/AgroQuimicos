@@ -32,7 +32,7 @@
     });
 
 
-    window.MenuCarrito = { leerProducto, agregar };
+    window.MenuCarrito = { leerProducto, agregar, actualizarContador };
 
     window.addEventListener("pageshow", actualizarContador);
     actualizarContador();
